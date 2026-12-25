@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" role="img"><title>Архитектура: независимые сессии и процессы openvpn.exe</title>
+<defs><marker id="m2468b4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2468b4"/></marker><marker id="mb45a12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45a12"/></marker><marker id="m24794a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#24794a"/></marker><marker id="m5b6b7b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6b7b"/></marker><marker id="mb3302f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3302f"/></marker><marker id="m1b2733" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1b2733"/></marker></defs>
+<rect x=".5" y=".5" width="959" height="559" rx="12" fill="#ffffff" stroke="#c5d0da"/>
+<text x="24" y="34" font-size="13" fill="#5b6b7b" font-weight="600" text-anchor="start">Приложение</text>
+<text x="24" y="228" font-size="13" fill="#5b6b7b" font-weight="600" text-anchor="start">Процессы</text>
+<text x="24" y="388" font-size="13" fill="#5b6b7b" font-weight="600" text-anchor="start">Ядро Windows</text>
+<path d="M24 206 L936 206" fill="none" stroke="#c5d0da" stroke-width="1" stroke-dasharray="6 5"/>
+<path d="M24 366 L936 366" fill="none" stroke="#c5d0da" stroke-width="1" stroke-dasharray="6 5"/>
+<rect x="330" y="22" width="300" height="46" rx="7" fill="#eef1f4" stroke="#5b6b7b" stroke-width="1.4"/>
+<text x="480.0" y="40.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">Manager</text>
+<text x="480.0" y="58.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">общий список сессий и история</text>
+<rect x="60" y="104" width="240" height="76" rx="7" fill="#e3effc" stroke="#2468b4" stroke-width="1.4"/>
+<text x="180.0" y="128.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">Session A</text>
+<text x="180.0" y="146.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">поток run: управление</text>
+<text x="180.0" y="164.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">поток monitor: контроль связи</text>
+<path d="M480 68 L480 86 L180 86 L180 103" fill="none" stroke="#5b6b7b" stroke-width="1.8" marker-end="url(#m5b6b7b)"/>
+<rect x="60" y="264" width="240" height="66" rx="7" fill="#e3effc" stroke="#2468b4" stroke-width="1.4"/>
+<text x="180.0" y="292.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">openvpn.exe A</text>
+<text x="180.0" y="310.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">свой PID, ключи, сокет</text>
+<path d="M120 264 L120 181" fill="none" stroke="#2468b4" stroke-width="1.8" marker-end="url(#m2468b4)" marker-start="url(#m2468b4)"/>
+<text x="130" y="252" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="start">TCP 127.0.0.1:порт A</text>
+<rect x="60" y="398" width="240" height="52" rx="7" fill="#e3effc" stroke="#2468b4" stroke-width="1.4"/>
+<text x="180.0" y="419.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">Виртуальный адаптер A</text>
+<text x="180.0" y="437.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">свой IP, маршруты и DNS</text>
+<path d="M180 330 L180 397" fill="none" stroke="#2468b4" stroke-width="1.8" marker-end="url(#m2468b4)" marker-start="url(#m2468b4)"/>
+<rect x="360" y="104" width="240" height="76" rx="7" fill="#fdebd9" stroke="#b45a12" stroke-width="1.4"/>
+<text x="480.0" y="128.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">Session B</text>
+<text x="480.0" y="146.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">поток run: управление</text>
+<text x="480.0" y="164.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">поток monitor: контроль связи</text>
+<path d="M480 68 L480 86 L480 86 L480 103" fill="none" stroke="#5b6b7b" stroke-width="1.8" marker-end="url(#m5b6b7b)"/>
+<rect x="360" y="264" width="240" height="66" rx="7" fill="#fdebd9" stroke="#b45a12" stroke-width="1.4"/>
+<text x="480.0" y="292.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">openvpn.exe B</text>
+<text x="480.0" y="310.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">свой PID, ключи, сокет</text>
+<path d="M420 264 L420 181" fill="none" stroke="#b45a12" stroke-width="1.8" marker-end="url(#mb45a12)" marker-start="url(#mb45a12)"/>
+<text x="430" y="252" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="start">TCP 127.0.0.1:порт B</text>
+<rect x="360" y="398" width="240" height="52" rx="7" fill="#fdebd9" stroke="#b45a12" stroke-width="1.4"/>
+<text x="480.0" y="419.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">Виртуальный адаптер B</text>
+<text x="480.0" y="437.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">свой IP, маршруты и DNS</text>
+<path d="M480 330 L480 397" fill="none" stroke="#b45a12" stroke-width="1.8" marker-end="url(#mb45a12)" marker-start="url(#mb45a12)"/>
+<rect x="660" y="104" width="240" height="76" rx="7" fill="#e2f3e8" stroke="#24794a" stroke-width="1.4"/>
+<text x="780.0" y="128.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">Session C</text>
+<text x="780.0" y="146.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">поток run: управление</text>
+<text x="780.0" y="164.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">поток monitor: контроль связи</text>
+<path d="M480 68 L480 86 L780 86 L780 103" fill="none" stroke="#5b6b7b" stroke-width="1.8" marker-end="url(#m5b6b7b)"/>
+<rect x="660" y="264" width="240" height="66" rx="7" fill="#e2f3e8" stroke="#24794a" stroke-width="1.4"/>
+<text x="780.0" y="292.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">openvpn.exe C</text>
+<text x="780.0" y="310.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">свой PID, ключи, сокет</text>
+<path d="M720 264 L720 181" fill="none" stroke="#24794a" stroke-width="1.8" marker-end="url(#m24794a)" marker-start="url(#m24794a)"/>
+<text x="730" y="252" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="start">TCP 127.0.0.1:порт C</text>
+<rect x="660" y="398" width="240" height="52" rx="7" fill="#e2f3e8" stroke="#24794a" stroke-width="1.4"/>
+<text x="780.0" y="419.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">Виртуальный адаптер C</text>
+<text x="780.0" y="437.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">свой IP, маршруты и DNS</text>
+<path d="M780 330 L780 397" fill="none" stroke="#24794a" stroke-width="1.8" marker-end="url(#m24794a)" marker-start="url(#m24794a)"/>
+<rect x="60" y="480" width="840" height="52" rx="7" fill="#eef1f4" stroke="#5b6b7b" stroke-width="1.4"/>
+<text x="480.0" y="501.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">Физический адаптер (Wi-Fi или кабель)</text>
+<text x="480.0" y="519.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">наружу уходят три независимых зашифрованных потока, UDP или TCP</text>
+<path d="M180 450 L180 479" fill="none" stroke="#2468b4" stroke-width="1.8" marker-end="url(#m2468b4)"/>
+<path d="M480 450 L480 479" fill="none" stroke="#b45a12" stroke-width="1.8" marker-end="url(#mb45a12)"/>
+<path d="M780 450 L780 479" fill="none" stroke="#24794a" stroke-width="1.8" marker-end="url(#m24794a)"/>
+</svg>

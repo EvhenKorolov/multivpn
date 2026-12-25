@@ -50,6 +50,10 @@ The installer has no code signing certificate, so Windows SmartScreen may warn y
 
 There is no telemetry. The only request the app makes on its own is the update check at github.com, which can be turned off in Settings. The speed check downloads and uploads test data through speed.cloudflare.com, and only when you press its button. Server countries are looked up in a built-in database. Passwords are kept in Windows Credential Manager, and only if you ask for that.
 
+## How it works
+
+A technical article on running several tunnels at once, the protocol and routing: [docs/technical.md](docs/technical.md).
+
 ## Build
 
 Needs Rust (MSVC) and Node.js, which is used only to run the Tauri CLI.
