@@ -86,6 +86,9 @@ function flip(front, back, cls = "") {
 const legend = () => el("div", { class: "legend" });
 const legendItem = (h, name, value) => el("span", { ...(h == null ? {} : { hue: h }) }, el("i", { class: "key" }), `${name} `, value ? el("b", { class: "num", textContent: value }) : null);
 
+const rateItem = (id) => el("span", { hue: hue(id) }, el("i", { class: "key" }), el("span", { class: "name", textContent: title(id), title: title(id) }),
+  ...(connected(id) ? [["↓", "rx"], ["↑", "tx"]].map(([a, k]) => el("b", { class: "num", textContent: `${a} ${rate(last(id, k))}` })) : []));
+
 const points = (id, f) => (live[id] ?? []).map((s) => [s.t, f(s)]);
 const WINDOW = 5 * 60000;
 const last = (id, key) => (connected(id) ? live[id]?.at(-1)?.[key] ?? 0 : 0);
@@ -180,7 +183,7 @@ function overview() {
     series: seen().map((id) => ({ name: title(id), color: color(id), points: (live[id] ?? []).filter((s) => s.t > Date.now() - length).map((s) => [s.t, s.rx, s.tx]) })),
     marks: ids().flatMap((id) => (history[id]?.events ?? []).filter((e) => e.kind === "drop").map((e) => ({ t: e.t, text: core(e.text), name: title(id) }))),
     length, empty: T("Включите подключение, и здесь появится скорость"),
-  }), T("Скорость")), speedLegend = legend();
+  }), T("Скорость")), speedLegend = el("div", { class: "legend rates" });
   const spans = el("div", { class: "seg", role: "radiogroup" }, ...[1, 5, 15].map((n) => {
     const b = el("button", { textContent: `${n} ${units.min}`, role: "radio", ariaChecked: String(n * 60000 === length) });
     b.onclick = () => { length = n * 60000; for (const x of spans.children) x.ariaChecked = String(x === b); speed.paint(); };
@@ -238,7 +241,7 @@ function overview() {
           ? T("«{0}» и «{1}» оба забирают весь интернет. Включите у одного из них «Только сети VPN».", title(c.a), title(c.b))
           : T("«{0}» и «{1}» ведут в одну сеть {2}. Трафик пойдёт только через одно из них.", title(c.a), title(c.b), c.net),
       }))));
-      speedLegend.replaceChildren(...seen().map((id) => legendItem(hue(id), title(id), connected(id) ? `↓ ${rate(last(id, "rx"))}  ↑ ${rate(last(id, "tx"))}` : null)));
+      speedLegend.replaceChildren(...seen().map(rateItem));
       stats = dayStats(ids());
       const sum = (key) => ids().reduce((a, id) => a + last(id, key), 0), lat = latencies().sort((a, b) => a.now - b.now), change = stats.before ? Math.round((stats.today / stats.before - 1) * 100) : null;
       tiles.now.set(`↓ ${rate(sum("rx"))}`, `↑ ${rate(sum("tx"))}`);
@@ -278,7 +281,7 @@ function netChips(s) {
 function profilePage(p) {
   const id = p.id, [name, sub] = split(p), root = $("#page");
   const main = el("button"), state = el("p", { class: "state" }), nets = el("div"), twin = el("div", { class: "notice" }, el("p"));
-  const facts = Object.fromEntries(["IP в сети", "Задержка", "Получено", "Отправлено", "DNS"].map((k) => [k, el("dd", { class: "num" })]));
+  const facts = Object.fromEntries(["IP в сети", "Задержка", "Получено", "Отправлено", "Режим", "DNS"].map((k) => [k, el("dd", { class: "num" })]));
   const factBox = el("dl", { class: "facts" }, ...Object.entries(facts).map(([k, dd]) => el("div", {}, el("dt", { textContent: T(k) }), dd)));
   main.onclick = () => toggle(id);
 
@@ -361,6 +364,7 @@ function profilePage(p) {
         facts["Задержка"].textContent = s.ping == null ? T("нет данных") : `${Math.round(s.ping)} ${units.ms}`;
         facts["Получено"].textContent = bytes(s.rx);
         facts["Отправлено"].textContent = bytes(s.tx);
+        facts["Режим"].textContent = T(s.fast ? "Быстрый" : "Обычный");
         facts["DNS"].textContent = s.dns.join(", ");
         facts["DNS"].parentElement.hidden = !s.dns.length;
         const chips = netChips(s);
@@ -472,6 +476,8 @@ function settingsPage() {
       row(T("Запускаться свёрнутым"), T("При автозапуске останется только значок возле часов"), flag("start_hidden"), () => prefs.autostart),
       row(T("Закрывать в трей"), T("Крестик прячет окно, выход через значок возле часов. С включёнными туннелями или виджетами так происходит всегда."), flag("close_to_tray")),
       row(T("Значок на панели задач"), T("Точка на значке показывает состояние: зелёная на связи, жёлтая восстанавливается"), pin)),
+    group(T("Подключение"),
+      row(T("Быстрый режим"), T("Шифрует драйвер OpenVPN в ядре Windows. Работает со второго подключения, если сервер подходит. Изменение действует при следующем подключении"), flag("fast"))),
     group(T("Виджеты"),
       row(T("Виджет на панели задач"), T("Скорость и состояние сетей. Щелчок открывает список подключений"), flag("taskbar_widget")),
       row(T("Место на панели задач"), null, choice("taskbar_side", [["left", T("Слева")], ["right", T("У часов")]]), () => prefs.taskbar_widget),

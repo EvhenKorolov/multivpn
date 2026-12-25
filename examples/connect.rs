@@ -33,7 +33,7 @@ fn main() {
         }),
     });
     for p in list.into_iter().filter(|p| names.contains(&p.name) || names.contains(&p.id)) {
-        manager.connect(p, false);
+        manager.connect(p, false, true);
     }
     let mut last = String::new();
     while t.elapsed() < Duration::from_secs(secs) {

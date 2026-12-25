@@ -24,6 +24,8 @@ pub struct Prefs {
     /// Крестик всегда прячет окно в трей.
     pub close_to_tray: bool,
     pub auto_update: bool,
+    /// Шифрование в драйвере Windows (DCO), если сервер подходит.
+    pub fast: bool,
     pub desktop_widget: bool,
     pub desktop_on_top: bool,
     pub taskbar_widget: bool,
@@ -39,6 +41,7 @@ impl Default for Prefs {
             start_hidden: true,
             close_to_tray: false,
             auto_update: true,
+            fast: true,
             desktop_widget: false,
             desktop_on_top: false,
             taskbar_widget: false,

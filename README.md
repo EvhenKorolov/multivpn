@@ -13,6 +13,8 @@ Keep several OpenVPN connections up at the same time on Windows. Each network's 
 - Reconnects on its own after an internet outage, a network change, sleep or an OpenVPN crash.
 - Live speed by network, latency comparison, weekly activity map, traffic and stability charts, and a history of drops with their reasons.
 - A taskbar widget and a desktop widget with live speed and connection switches.
+- Fast mode: when the server supports it, encryption runs in the OpenVPN kernel driver (DCO). Connecting takes about a second instead of several.
+- The taskbar widget shrinks when the taskbar gets crowded and never covers app icons.
 - Starts with Windows, updates itself from GitHub Releases.
 - English, Ukrainian, Russian. Dark and light themes.
 

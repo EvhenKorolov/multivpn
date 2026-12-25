@@ -5,7 +5,7 @@
 use crate::{show, App};
 use multivpn_core::{
     session::Phase,
-    system::{self, Foreground, Layer, Taskbar},
+    system::{self, Docker, Foreground, Layer, Taskbar},
 };
 use std::{
     sync::Mutex,
@@ -23,8 +23,8 @@ const TICK: Duration = Duration::from_millis(250);
 
 #[derive(Default)]
 pub struct Widgets {
-    /// Ширина виджета на панели задач, которую попросила страница.
-    taskbar_width: Mutex<f64>,
+    /// Ширина каждого вида виджета на панели задач, от полного к самому узкому.
+    widths: Mutex<Vec<f64>>,
     flyout: Mutex<Flyout>,
 }
 
@@ -60,7 +60,8 @@ pub fn run(app: AppHandle) {
     let mut badge = None;
     let mut prompted = false;
     let buttons = system::Buttons::new().ok();
-    let mut taken = Vec::new();
+    let mut docker = Docker::default();
+    let mut docked_for = (Vec::new(), String::new());
     let mut saved = app.state::<App>().settings().desktop_pos;
     for n in 0u32.. {
         std::thread::sleep(TICK);
@@ -102,11 +103,25 @@ pub fn run(app: AppHandle) {
                 let bar = bar.filter(|_| front != Foreground::Fullscreen);
                 // Обход кнопок занимает десятки миллисекунд, поэтому не на каждом шаге.
                 if n % 6 == 0 {
-                    if let Some(list) = bar.as_ref().and_then(|b| buttons.as_ref()?.taken(b).ok()) {
-                        taken = list;
+                    let widths = app.state::<Widgets>().widths.lock().unwrap().clone();
+                    let key = (widths, prefs.taskbar_side.clone());
+                    if docked_for != key {
+                        docker = Docker::default();
+                        docked_for = key;
+                    }
+                    // Пустой список значит, что панель задач перезапускается: кнопка «Пуск» есть всегда.
+                    let taken = bar.as_ref().and_then(|b| buttons.as_ref()?.taken(b).ok()).filter(|t| !t.is_empty());
+                    if let (Some(bar), Some(taken)) = (&bar, taken) {
+                        let k = w.scale_factor().unwrap_or(1.0);
+                        let widths: Vec<_> = docked_for.0.iter().map(|w| (w * k).ceil() as i32).collect();
+                        let left = prefs.taskbar_side == "left";
+                        docker.update(bar.left, bar.tray, &taken, &widths, (6.0 * k) as i32, left);
+                    }
+                    if let Some((level, _)) = docker.at {
+                        let _ = w.emit_to(TASKBAR, "level", level);
                     }
                 }
-                dock(&app, &w, bar.as_ref(), &taken, prefs.taskbar_side == "left");
+                dock(&w, bar.as_ref(), docker.at, &docked_for.0);
             }
             (Some(w), false) => {
                 let _ = w.destroy();
@@ -180,24 +195,15 @@ fn desktop_position(app: &AppHandle, w: &WebviewWindow) -> PhysicalPosition<i32>
     )
 }
 
-fn dock(app: &AppHandle, w: &WebviewWindow, bar: Option<&Taskbar>, taken: &[(i32, i32)], left: bool) {
-    let width = *app.state::<Widgets>().taskbar_width.lock().unwrap();
-    let (Some(bar), Some(h), true) = (bar, hwnd(w), width > 0.0) else {
+fn dock(w: &WebviewWindow, bar: Option<&Taskbar>, at: Option<(usize, i32)>, widths: &[f64]) {
+    let place = at.and_then(|(level, x)| Some((x, *widths.get(level)?)));
+    // Нет места даже для точек: прячемся, а не закрываем значки или окна.
+    let (Some(bar), Some(h), Some((x, width))) = (bar, hwnd(w), place) else {
         let _ = w.hide();
         return;
     };
-    let k = w.scale_factor().unwrap_or(1.0);
-    let (width, gap) = ((width * k) as i32, (6.0 * k) as i32);
-    let height = bar.bottom - bar.top;
-    let spot = system::free_spot(bar.left, bar.tray, taken, width, gap, left);
-    // Панель занята целиком: встаём над ней, чтобы не закрывать значки.
-    let (x, y) = match spot {
-        Some(x) => (x, bar.top),
-        None if left => (bar.left + gap, bar.top - height - gap),
-        None => (bar.right - width - gap, bar.top - height - gap),
-    };
-    system::place(h, x, y, width, height);
-    let _ = w.emit_to(TASKBAR, "floating", spot.is_none());
+    let width = (width * w.scale_factor().unwrap_or(1.0)).ceil() as i32;
+    system::place(h, x, bar.top, width, bar.bottom - bar.top);
     if !w.is_visible().unwrap_or(false) {
         let _ = w.show();
     }
@@ -207,11 +213,15 @@ fn dock(app: &AppHandle, w: &WebviewWindow, bar: Option<&Taskbar>, taken: &[(i32
     }
 }
 
+#[tauri::command(async)]
+pub fn levels(app: AppHandle, widths: Vec<f64>) {
+    *app.state::<Widgets>().widths.lock().unwrap() = widths;
+}
+
 /// Страница виджета сообщает, сколько места ей нужно.
 #[tauri::command(async)]
 pub fn fit(app: AppHandle, window: WebviewWindow, width: f64, height: f64) {
     match window.label() {
-        TASKBAR => *app.state::<Widgets>().taskbar_width.lock().unwrap() = width,
         DESKTOP => {
             let _ = window.set_size(LogicalSize::new(width, height));
             let _ = window.show();

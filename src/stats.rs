@@ -43,6 +43,8 @@ pub struct History {
     pub slots: BTreeMap<u64, [u32; 2]>,
     pub events: VecDeque<Event>,
     pub server: String,
+    /// Шифр, о котором договорились с сервером в прошлый раз.
+    pub cipher: String,
     #[serde(skip)]
     pub live: VecDeque<Sample>,
     #[serde(skip)]
@@ -121,6 +123,19 @@ impl Stats {
 
     pub fn set_server(&mut self, id: &str, ip: &str) {
         self.entry(id).server = ip.to_string();
+    }
+
+    pub fn set_cipher(&mut self, id: &str, cipher: &str) {
+        let h = self.entry(id);
+        if h.cipher != cipher {
+            h.cipher = cipher.to_string();
+            self.dirty = true;
+        }
+    }
+
+    /// Драйвер OpenVPN умеет только шифры AES-GCM.
+    pub fn offloadable(&self, id: &str) -> bool {
+        self.profiles.get(id).is_some_and(|h| h.cipher.starts_with("AES-") && h.cipher.ends_with("-GCM"))
     }
 
     pub fn server(&self, id: &str) -> Option<&str> {

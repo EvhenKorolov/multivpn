@@ -47,8 +47,11 @@ impl App {
     }
 
     fn connect(&self, profile: Profile) {
-        let split = self.settings().profiles.get(&profile.id).is_some_and(|o| o.split);
-        self.manager.connect(profile, split);
+        let (split, fast) = {
+            let s = self.settings();
+            (s.profiles.get(&profile.id).is_some_and(|o| o.split), s.prefs.fast)
+        };
+        self.manager.connect(profile, split, fast);
     }
 
     /// Возвращает подключения, которые были до обновления программы.
@@ -508,6 +511,7 @@ fn main() {
             is_pinned,
             pin_taskbar,
             widgets::fit,
+            widgets::levels,
             widgets::toggle_flyout,
             updates::check_update,
             updates::install_update,

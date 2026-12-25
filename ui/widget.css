@@ -3,13 +3,13 @@ body.widget { display: block; height: auto; overflow: hidden }
 html.taskbar, html.taskbar body { background: transparent; height: 100% }
 html.taskbar { --text: #fff; --dim: #ffffffb8; --empty: #ffffff2e; --hover: #ffffff17; --good: #3ecb55; --warn: #f0b429 }
 html.taskbar.light { --text: #1a1a1a; --dim: #000000a0; --empty: #00000026; --hover: #ffffff8c; --good: #0a7d1c; --warn: #a86b00 }
-.strip-bar { display: inline-flex; align-items: center; gap: 10px; height: calc(100% - 8px); margin: 4px 0; padding: 0 10px; border-radius: 6px; cursor: pointer; color: var(--text) }
-html.float .strip-bar { background: #202020 } html.float.light .strip-bar { background: #f3f3f3 }
+.strip-bar { display: flex; width: max-content; align-items: center; gap: 10px; height: calc(100% - 8px); margin: 4px 0; padding: 0 10px; border-radius: 6px; cursor: pointer; color: var(--text) }
+html[data-level="1"] .strip-bar canvas, html[data-level="2"] :is(.strip-bar canvas, .speed) { display: none }
 .strip-bar:hover { background: var(--hover) }
 .strip-bar canvas { width: 54px; height: 26px; flex: none }
 .dots { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 9px); gap: 4px } .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--empty) }
 .dots i.on { background: var(--good) } .dots i.busy { background: var(--warn); animation: pulse .8s infinite alternate } .dots i.bad { background: var(--bad); border-radius: 2px }
-.speed { display: grid; font-size: 11.5px; line-height: 15px; min-width: 70px; font-variant-numeric: tabular-nums; white-space: nowrap } .speed span::before { content: attr(data-dir); color: var(--dim); margin-right: 5px }
+.speed { display: grid; font-size: 11.5px; line-height: 15px; width: 78px; flex: none; font-variant-numeric: tabular-nums; white-space: nowrap } .speed span::before { content: attr(data-dir); color: var(--dim); margin-right: 5px }
 
 html.panel body { background: var(--card) }
 .box { width: 320px; padding: 0 12px 10px }
@@ -17,5 +17,5 @@ html.panel body { background: var(--card) }
 .box .item { height: 48px; padding: 0 4px } .box .item .ico { width: 34px; height: 34px } .box .item .ico::after { border-color: var(--card) }
 .box .list { max-height: 384px; overflow-y: auto; margin: 0 -4px }
 .box .now { height: 96px; margin: 4px 2px 0 } .box .now canvas { height: 100% }
-.box .sum { display: flex; gap: 16px; font-size: 12.5px; color: var(--dim); padding: 6px 2px } .box .sum b { color: var(--text); font-weight: 600 }
+.box .sum { display: flex; gap: 16px; font-size: 12.5px; color: var(--dim); padding: 6px 2px } .box .sum b { display: inline-block; min-width: 5.6em; color: var(--text); font-weight: 600 }
 .box footer { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px }

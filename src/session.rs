@@ -78,6 +78,8 @@ pub struct View {
     pub ping_lost: bool,
     /// До чего измерена задержка: gateway, server, near или пусто.
     pub ping_via: &'static str,
+    /// Шифрует драйвер в ядре Windows, а не процесс openvpn.
+    pub fast: bool,
 }
 
 #[derive(Serialize)]
@@ -111,13 +113,43 @@ struct Inner {
     keepalive: Option<u64>,
     /// Был ли туннель хоть раз поднят. Если да, держим его до явного отключения.
     established: bool,
+    /// Поднимался ли туннель в текущем процессе openvpn.
+    came_up: bool,
+    /// Попытка идёт через драйвер.
+    offload: bool,
+    claim: Option<Claim>,
+    /// Через драйвер не вышло, в этой сессии больше не пробуем.
+    offload_failed: bool,
     /// Причина перезапуска, который начали мы сами.
     restart: Option<&'static str>,
+}
+
+/// Туннели, которые уже запущены через драйвер, но адаптер ещё не заняли.
+static CLAIMED: Mutex<usize> = Mutex::new(0);
+
+/// Бронь адаптера драйвера: без неё одновременные подключения рассчитывали бы на один и тот же.
+struct Claim;
+
+impl Claim {
+    fn take() -> Option<Claim> {
+        let mut claimed = lock(&CLAIMED);
+        (service::free_offload_adapters() > *claimed).then(|| {
+            *claimed += 1;
+            Claim
+        })
+    }
+}
+
+impl Drop for Claim {
+    fn drop(&mut self) {
+        *lock(&CLAIMED) -= 1;
+    }
 }
 
 struct Session {
     profile: Profile,
     split: bool,
+    fast: bool,
     inner: Mutex<Inner>,
     hooks: Arc<Hooks>,
     stats: Arc<Mutex<Stats>>,
@@ -172,13 +204,14 @@ impl Manager {
         lock(&self.stats).save()
     }
 
-    pub fn connect(&self, profile: Profile, split: bool) {
+    pub fn connect(&self, profile: Profile, split: bool, fast: bool) {
         let mut sessions = lock(&self.sessions);
         if sessions.get(&profile.id).is_some_and(|s| s.active()) {
             return;
         }
         let session = Arc::new(Session {
             split,
+            fast,
             inner: Mutex::new(Inner {
                 view: View {
                     id: profile.id.clone(),
@@ -202,6 +235,7 @@ impl Manager {
                     ping: None,
                     ping_lost: false,
                     ping_via: "",
+                    fast: false,
                 },
                 nets: vec![],
                 log: VecDeque::new(),
@@ -215,6 +249,10 @@ impl Manager {
                 gateway: None,
                 keepalive: None,
                 established: false,
+                came_up: false,
+                offload: false,
+                claim: None,
+                offload_failed: false,
                 restart: None,
             }),
             hooks: self.hooks.clone(),
@@ -391,7 +429,16 @@ impl Session {
             i.queue.clear();
             i.awaiting = None;
             i.restart = None;
+            i.claim = None;
             i.view.prompt = None;
+            if i.offload && !i.came_up && i.stop.is_none() {
+                i.offload_failed = true;
+                if !i.established {
+                    i.view.error = None;
+                    i.view.step.clear();
+                    continue;
+                }
+            }
             if i.stop.is_some() || !i.established {
                 if let Err(e) = result {
                     i.view.error.get_or_insert(e);
@@ -559,7 +606,7 @@ impl Session {
         data_dir().join("logs").join(format!("{name}-{stem}.log"))
     }
 
-    fn options(&self, port: u16, log: &str) -> String {
+    fn options(&self, port: u16, log: &str, offload: bool) -> String {
         // Наши параметры идут после --config, чтобы перекрывать одноимённые из профиля.
         // --management-client: openvpn сам подключается к нам и завершается, если мы пропали,
         // поэтому после аварийного закрытия приложения туннели не остаются висеть.
@@ -572,6 +619,11 @@ impl Session {
         for a in &self.profile.compat {
             o.push(' ');
             o.push_str(a);
+        }
+        if offload {
+            // Запасной шифр нужен только серверам, не умеющим договариваться, а этот умеет.
+            // Устаревшее значение из профиля запрещает openvpn работать через драйвер.
+            o.push_str(" --data-ciphers-fallback AES-256-GCM");
         }
         if self.split {
             o.push_str(" --pull-filter ignore \"redirect-gateway\" --pull-filter ignore \"block-outside-dns\"");
@@ -587,7 +639,16 @@ impl Session {
         listener.set_nonblocking(true).map_err(|e| e.to_string())?;
 
         let dir = self.profile.path.parent().unwrap_or(&self.profile.path);
-        let process = service::launch(dir, &self.options(port, &log.to_string_lossy()))?;
+        let offload = {
+            let known = self.fast && lock(&self.stats).offloadable(&self.profile.id);
+            let mut i = lock(&self.inner);
+            i.came_up = false;
+            i.view.fast = false;
+            i.claim = if known && !i.offload_failed { Claim::take() } else { None };
+            i.offload = i.claim.is_some();
+            i.offload
+        };
+        let process = service::launch(dir, &self.options(port, &log.to_string_lossy(), offload))?;
 
         let started = Instant::now();
         let stream = loop {
@@ -733,7 +794,14 @@ impl Session {
 
     fn on_log(&self, text: &str) -> bool {
         self.push_log(text.to_string());
+        if let Some(cipher) = text.strip_prefix("Data Channel: cipher '").and_then(|t| t.split('\'').next()) {
+            lock(&self.stats).set_cipher(&self.profile.id, cipher);
+        }
         let mut i = lock(&self.inner);
+        if text.starts_with("ovpn-dco device") {
+            i.view.fast = true;
+            return true;
+        }
         if let Some(push) = parse_push(text) {
             let config = self.profile.routes.iter().copied();
             i.nets.clear();
@@ -769,6 +837,8 @@ impl Session {
         match i.view.step.as_str() {
             "CONNECTED" => {
                 i.established = true;
+                i.came_up = true;
+                i.claim = None;
                 i.restart = None;
                 let v = &mut i.view;
                 v.phase = Phase::Connected;

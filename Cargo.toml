@@ -1,6 +1,6 @@
 [package]
 name = "multivpn"
-version = "0.2.0"
+version = "0.2.1"
 authors = ["Evhen Korolov"]
 license = "MIT"
 repository = "https://github.com/EvhenKorolov/multivpn"
@@ -43,6 +43,7 @@ features = [
   "Win32_Globalization",
   "Win32_Graphics_Gdi",
   "Win32_NetworkManagement_IpHelper",
+  "Win32_NetworkManagement_Ndis",
   "Win32_Networking_WinSock",
   "Win32_Security_Credentials",
   "Win32_System_IO",

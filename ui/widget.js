@@ -33,7 +33,10 @@ function taskbar() {
     g.lineTo(x(pts.at(-1)[0]), h); g.lineTo(x(pts[0][0]), h); g.globalAlpha = 0.18; g.fillStyle = ink.text; g.fill(); g.globalAlpha = 1;
     return null;
   }, "");
-  listen("floating", ({ payload }) => root.classList.toggle("float", payload));
+  // Когда на панели тесно, программа просит вид поуже: 1 без графика, 2 только точки.
+  let level = 0, measured = -1;
+  const show = (n) => { level = n; root.dataset.level = n; };
+  listen("level", ({ payload }) => { if (payload !== level) { show(payload); spark.paint(); } });
   spark.onpointermove = spark.onpointerleave = null;
   const bar = el("div", { class: "strip-bar" }, dots, spark, el("div", { class: "speed" }, down, up));
   bar.onclick = () => invoke("toggle_flyout");
@@ -43,6 +46,12 @@ function taskbar() {
     total.tx = total("tx");
     down.textContent = rate(speed("rx")); up.textContent = rate(speed("tx"));
     bar.title = `MultiVPN: ${summary()}`;
+    if (measured !== profiles.length) {
+      measured = profiles.length;
+      const now = level, widths = [0, 1, 2].map((n) => { show(n); return bar.offsetWidth; });
+      show(now);
+      invoke("levels", { widths });
+    }
     spark.paint();
   };
 }
@@ -98,9 +107,10 @@ function panel() {
   const draw = kind === "taskbar" ? taskbar() : panel();
   const main = document.body.lastElementChild;
   let size = "";
-  // Окно подстраивается под содержимое. Ширину округляем, чтобы цифры скорости не дёргали его.
+  // Окно подстраивается под содержимое.
   const fit = () => {
-    const w = Math.ceil(main.offsetWidth / 8) * 8, h = main.offsetHeight;
+    if (kind === "taskbar") return;
+    const w = main.offsetWidth, h = main.offsetHeight;
     if (size === `${w}x${h}`) return;
     size = `${w}x${h}`;
     invoke("fit", { width: w, height: h });

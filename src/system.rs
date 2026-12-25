@@ -170,6 +170,36 @@ pub fn free_spot(from: i32, to: i32, taken: &[(i32, i32)], width: i32, gap: i32,
     }
 }
 
+/// Держит виджет на месте. Программы открываются и закрываются, просветы меняются,
+/// поэтому переезжаем, только если место заняли или лучшее держится несколько проверок подряд.
+#[derive(Default)]
+pub struct Docker {
+    /// Вид виджета (0 самый широкий) и его левый край.
+    pub at: Option<(usize, i32)>,
+    better: u32,
+}
+
+impl Docker {
+    const PATIENCE: u32 = 4;
+
+    pub fn update(&mut self, from: i32, to: i32, taken: &[(i32, i32)], widths: &[i32], gap: i32, left: bool) {
+        let best =
+            widths.iter().enumerate().find_map(|(n, &w)| free_spot(from, to, taken, w, gap, left).map(|x| (n, x)));
+        let holds = self.at.is_some_and(|(n, x)| {
+            let end = x + widths.get(n).copied().unwrap_or(i32::MAX / 2);
+            x >= from && end <= to && taken.iter().all(|t| t.1 <= x || t.0 >= end)
+        });
+        let same = matches!((self.at, best), (Some(a), Some(b)) if a.0 == b.0 && (a.1 - b.1).abs() <= 4 * gap);
+        self.better = if holds && !same { self.better + 1 } else { 0 };
+        if !holds || self.better >= Self::PATIENCE {
+            if !(holds && best.is_none()) {
+                self.at = best;
+            }
+            self.better = 0;
+        }
+    }
+}
+
 #[derive(Clone, Copy, PartialEq)]
 pub enum Foreground {
     Desktop,
@@ -236,6 +266,29 @@ pub fn place(hwnd: HWND, x: i32, y: i32, w: i32, h: i32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn widget_shrinks_and_stays() {
+        let (wide, tight) = ([(6, 158), (387, 1360)], [(6, 158), (343, 1404)]);
+        let widths = [200, 130, 40];
+        let mut d = Docker::default();
+        let mut step = |taken: &[(i32, i32)]| {
+            d.update(0, 1418, taken, &widths, 6, true);
+            d.at
+        };
+        assert_eq!(step(&wide), Some((0, 164)));
+        // Открыли программы: сжимаемся сразу, а не выпрыгиваем над панелью.
+        assert_eq!(step(&tight), Some((1, 164)));
+        // Просвет мелькнул: остаёмся как есть.
+        assert_eq!(step(&wide), Some((1, 164)));
+        assert_eq!(step(&tight), Some((1, 164)));
+        // Просвет держится: расширяемся один раз.
+        for _ in 0..3 {
+            assert_eq!(step(&wide), Some((1, 164)));
+        }
+        assert_eq!(step(&wide), Some((0, 164)));
+        assert_eq!(step(&[(0, 1418)]), None);
+    }
 
     #[test]
     fn widget_avoids_buttons() {
