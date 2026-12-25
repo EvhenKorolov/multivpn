@@ -167,8 +167,9 @@ impl Crypto {
         let compat = || compat.iter().map(|a| format!(" {a}")).collect::<String>();
         match self {
             // Любой старый шифр в этих списках запрещает openvpn работать через драйвер,
-            // а серверу, умеющему договариваться, он не нужен.
-            Crypto::Driver => " --data-ciphers AES-256-GCM:AES-128-GCM --data-ciphers-fallback AES-256-GCM".into(),
+            // а серверу, умеющему договариваться, он не нужен. Поэтому не добавляем его сами,
+            // но список data-ciphers из профиля не трогаем: это выбор администратора.
+            Crypto::Driver => " --data-ciphers-fallback AES-256-GCM".into(),
             Crypto::Process => compat() + " --disable-dco",
             Crypto::Auto => compat(),
         }
@@ -950,6 +951,8 @@ impl Session {
 
 fn clear_network(i: &mut Inner) {
     i.nets.clear();
+    // Недополученный ответ сервера не должен смешаться со следующим.
+    i.push = Pushed::default();
     i.gateway = None;
     i.keepalive = None;
     let v = &mut i.view;
@@ -1033,7 +1036,7 @@ mod tests {
     #[test]
     fn old_cipher_does_not_block_driver() {
         let compat = ["--data-ciphers".to_string(), "AES-256-GCM:AES-256-CBC".into()];
-        assert!(!Crypto::Driver.args(&compat).contains("CBC"));
+        assert_eq!(Crypto::Driver.args(&compat), " --data-ciphers-fallback AES-256-GCM");
         assert_eq!(Crypto::Auto.args(&compat), " --data-ciphers AES-256-GCM:AES-256-CBC");
         assert!(Crypto::Process.args(&compat).ends_with("CBC --disable-dco"));
     }
