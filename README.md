@@ -1,0 +1,49 @@
+# MultiVPN
+
+Keep several OpenVPN connections up at the same time on Windows. Each network's addresses go through its own tunnel, so you can work in all of them without switching profiles.
+
+[Русская версия](README.ru.md)
+
+![Overview](docs/overview.png)
+
+## Features
+
+- Finds the profiles you already have in OpenVPN Connect and OpenVPN Community. You can also add `.ovpn` files, paste a profile as text or fill in the server details by hand, and remove any profile from the list.
+- Any number of tunnels at once, with a warning when two of them lead to the same network.
+- Reconnects on its own after an internet outage, a network change, sleep or an OpenVPN crash.
+- Live speed by network, latency comparison, weekly activity map, traffic and stability charts, and a history of drops with their reasons.
+- A taskbar widget and a desktop widget with live speed and connection switches.
+- Starts with Windows, updates itself from GitHub Releases.
+- English, Ukrainian, Russian. Dark and light themes.
+
+<img src="docs/widget.png" width="320" alt="Connection list widget">
+
+## Install
+
+1. Install [OpenVPN Community](https://openvpn.net/community-downloads/) 2.7 or newer. MultiVPN uses its engine and service. OpenVPN Connect alone is not enough: it can only hold one connection.
+2. Download `MultiVPN_x.y.z_x64-setup.exe` from [Releases](https://github.com/EvhenKorolov/multivpn/releases/latest) and run it. It installs for the current user, without an administrator prompt.
+
+The OpenVPN service only starts tunnels for members of the Administrators or "OpenVPN Administrators" group.
+
+The installer has no code signing certificate, so Windows SmartScreen may warn you: "More info", then "Run anyway". Updates are verified with the project's own signature key.
+
+## Privacy
+
+There is no telemetry. The only request the app makes on its own is the update check at github.com, which can be turned off in Settings. Server countries are looked up in a built-in database. Passwords are kept in Windows Credential Manager, and only if you ask for that.
+
+## Build
+
+Needs Rust (MSVC) and Node.js, which is used only to run the Tauri CLI.
+
+```powershell
+npx @tauri-apps/cli@2 dev
+cargo test --lib
+```
+
+`tools/release.ps1` builds, signs and publishes a release. The signing key is not in the repository.
+
+## Credits
+
+IP country data: [NRO via ip-location-db](https://github.com/sapics/ip-location-db) (CC BY 4.0). Map: Natural Earth.
+
+MIT license. This project is not affiliated with OpenVPN Inc.

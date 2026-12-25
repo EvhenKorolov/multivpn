@@ -1,0 +1,57 @@
+[package]
+name = "multivpn"
+version = "0.2.0"
+authors = ["Evhen Korolov"]
+license = "MIT"
+repository = "https://github.com/EvhenKorolov/multivpn"
+edition = "2021"
+description = "Несколько подключений OpenVPN одновременно"
+
+[lib]
+name = "multivpn_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "MultiVPN"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# custom-protocol встраивает интерфейс в exe, поэтому хватает обычного `cargo build`.
+tauri = { version = "2", features = ["tray-icon", "custom-protocol"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-updater = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rfd = "0.15"
+winreg = "0.55"
+windows = { version = "0.62", features = [
+  "Foundation",
+  "UI_Shell",
+  "Win32_Foundation",
+  "Win32_System_Com",
+  "Win32_System_Variant",
+  "Win32_UI_Accessibility",
+] }
+
+[dependencies.windows-sys]
+version = "0.59"
+features = [
+  "Win32_Foundation",
+  "Win32_Globalization",
+  "Win32_Graphics_Gdi",
+  "Win32_NetworkManagement_IpHelper",
+  "Win32_Networking_WinSock",
+  "Win32_Security_Credentials",
+  "Win32_System_IO",
+  "Win32_System_Pipes",
+  "Win32_System_Threading",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+]
+
+[profile.release]
+strip = true
+lto = "thin"

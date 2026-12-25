@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>MultiVPN</title>
+<link rel="stylesheet" href="style.css">
+<script src="i18n.js" defer></script>
+<script src="world.js" defer></script>
+<script src="charts.js" defer></script>
+<script src="globe.js" defer></script>
+<script src="toasts.js" defer></script>
+<script src="model.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<aside id="side">
+  <div class="brand" data-tauri-drag-region>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 16C13 16 13 8 22 8M6 16h16M6 16c7 0 7 8 16 8"/><circle cx="6" cy="16" r="3.4"/><circle class="a" cx="24" cy="8" r="3"/><circle class="b" cx="24" cy="16" r="3"/><circle class="c" cx="24" cy="24" r="3"/></svg>
+    <b>MultiVPN</b>
+  </div>
+  <nav id="nav"></nav>
+  <div class="tools">
+    <button id="import" data-tip="Добавить профиль"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Добавить профиль</span></button>
+    <button id="off" data-tip="Отключить все"><svg viewBox="0 0 24 24"><path d="M12 4v8M6.6 7.5a8 8 0 1 0 10.8 0"/></svg><span>Отключить все</span></button>
+    <button id="prefs" data-tip="Настройки"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span>Настройки</span></button>
+    <button id="fold" data-tip="Развернуть"><svg viewBox="0 0 24 24"><path d="M14 7l-5 5 5 5"/></svg><span>Свернуть</span></button>
+  </div>
+</aside>
+<header id="bar" data-tauri-drag-region>
+  <span id="count" data-tauri-drag-region></span>
+  <div class="win">
+    <button id="min" aria-label="Свернуть окно"><svg viewBox="0 0 12 12"><path d="M1.5 6h9"/></svg></button>
+    <button id="max" aria-label="Развернуть окно"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5"/></svg></button>
+    <button id="close" aria-label="Закрыть окно"><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+  </div>
+</header>
+<main>
+  <div id="engine" class="notice bad" hidden>
+    <p></p><button id="download">Скачать OpenVPN</button><button id="recheck" class="quiet">Проверить снова</button>
+  </div>
+  <div id="page"></div>
+</main>
+<div id="tip" hidden></div>
+<div id="railtip" hidden></div>
+<div id="toasts" role="status"></div>
+<dialog id="remove">
+  <form method="dialog">
+    <h2></h2>
+    <p class="sub"></p>
+    <menu><button class="quiet" value="no">Отмена</button><button class="danger" value="yes">Удалить</button></menu>
+  </form>
+</dialog>
+<dialog id="add">
+  <form method="dialog">
+    <h2>Новый профиль</h2>
+    <div class="seg" role="radiogroup"><button type="button" role="radio" data-tab="file">Файл</button><button type="button" role="radio" data-tab="text">Текст</button><button type="button" role="radio" data-tab="manual">Вручную</button></div>
+    <p class="wrong" hidden></p>
+    <p class="sub" data-for="file">Выберите один или несколько файлов .ovpn. Они останутся на своём месте, не удаляйте их.</p>
+    <label data-for="text manual">Название<input name="title" autocomplete="off" spellcheck="false" maxlength="80"></label>
+    <label data-for="text">Содержимое файла .ovpn<textarea name="text" rows="12" spellcheck="false"></textarea></label>
+    <div class="cols" data-for="manual">
+      <label>Адрес сервера<input name="server" autocomplete="off" spellcheck="false" placeholder="vpn.example.com"></label>
+      <label>Порт<input name="port" inputmode="numeric" value="1194"></label>
+      <label>Протокол<select name="proto"><option value="udp">UDP</option><option value="tcp">TCP</option></select></label>
+    </div>
+    <label class="check" data-for="manual"><input name="login" type="checkbox" checked> Вход по логину и паролю</label>
+    <label data-for="manual">Сертификат CA<textarea name="ca" rows="3" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----"></textarea></label>
+    <div class="cols two" data-for="manual">
+      <label>Сертификат клиента<textarea name="cert" rows="3" spellcheck="false"></textarea></label>
+      <label>Ключ клиента<textarea name="key" rows="3" spellcheck="false"></textarea></label>
+    </div>
+    <div class="cols tls" data-for="manual">
+      <label>Защита TLS<select name="tls_kind"><option>tls-crypt</option><option>tls-crypt-v2</option><option>tls-auth</option></select></label>
+      <label>Ключ защиты TLS<textarea name="tls" rows="3" spellcheck="false"></textarea></label>
+    </div>
+    <menu><button type="button" class="quiet" id="add-cancel">Отмена</button><button class="primary" data-for="file">Выбрать файлы</button><button class="primary" data-for="text manual">Добавить</button></menu>
+  </form>
+</dialog>
+<dialog id="ask">
+  <form method="dialog">
+    <h2></h2>
+    <p class="sub"></p>
+    <p class="wrong" hidden></p>
+    <label class="user">Логин<input name="username" autocomplete="off" spellcheck="false"></label>
+    <label><span class="pass"></span><input name="password" type="password" autocomplete="off"></label>
+    <label class="code"><span></span><input name="response" autocomplete="off"></label>
+    <label class="check"><input name="save" type="checkbox" checked> Запомнить в Windows</label>
+    <menu><button type="button" class="quiet" id="cancel">Отмена</button><button class="primary">Подключить</button></menu>
+  </form>
+</dialog>
+</body>
+</html>
