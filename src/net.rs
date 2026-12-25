@@ -53,7 +53,7 @@ pub fn parse_route(args: &[&str]) -> Option<Net> {
     Net::from_mask(args.first()?, mask)
 }
 
-#[derive(Default, Debug, PartialEq)]
+#[derive(Clone, Default, Debug, PartialEq)]
 pub struct Pushed {
     pub nets: Vec<Net>,
     pub dns: Vec<String>,
@@ -62,13 +62,17 @@ pub struct Pushed {
     pub gateway: Option<Ipv4Addr>,
     /// Раз в столько секунд сервер подаёт признаки жизни (директива keepalive).
     pub keepalive: Option<u64>,
+    /// Это не конец ответа: сервер пришлёт продолжение отдельным сообщением.
+    more: bool,
 }
 
 /// Разбирает строку журнала `PUSH: Received control message: 'PUSH_REPLY,...'`.
-pub fn parse_push(line: &str) -> Option<Pushed> {
+/// Длинный ответ приходит частями, `earlier` это уже разобранное из прошлой строки.
+pub fn parse_push(line: &str, earlier: &Pushed) -> Option<Pushed> {
     let body = &line[line.find("PUSH_REPLY")?..];
     let body = body.trim_end().trim_end_matches('\'');
-    let mut out = Pushed::default();
+    let mut out = if earlier.more { earlier.clone() } else { Pushed::default() };
+    out.more = false;
     for opt in body.split(',').skip(1) {
         let w: Vec<&str> = opt.split_whitespace().collect();
         match w.as_slice() {
@@ -84,6 +88,7 @@ pub fn parse_push(line: &str) -> Option<Pushed> {
                         Some(Net::new(peer, 32))
                     }),
             ),
+            ["push-continuation", "2"] => out.more = true,
             ["redirect-gateway", ..] => out.full_tunnel = true,
             ["dhcp-option", "DNS", ip] => out.dns.push(ip.to_string()),
             ["dns", "server", _, "address", ips @ ..] => out.dns.extend(ips.iter().map(|s| s.to_string())),
@@ -104,7 +109,7 @@ mod tests {
 
     #[test]
     fn push_reply() {
-        let p = parse_push("PUSH: Received control message: 'PUSH_REPLY,route 10.50.0.0 255.255.255.0,route-gateway 10.20.30.1,topology subnet,dhcp-option DNS 10.50.0.5,ifconfig 10.20.30.77 255.255.255.0,ping 10,ping-restart 60,peer-id 57,cipher AES-256-GCM'").unwrap();
+        let p = parse_push("PUSH: Received control message: 'PUSH_REPLY,route 10.50.0.0 255.255.255.0,route-gateway 10.20.30.1,topology subnet,dhcp-option DNS 10.50.0.5,ifconfig 10.20.30.77 255.255.255.0,ping 10,ping-restart 60,peer-id 57,cipher AES-256-GCM'", &Pushed::default()).unwrap();
         assert_eq!(p.nets, [n("10.50.0.0/24"), n("10.20.30.0/24")]);
         assert_eq!(p.dns, ["10.50.0.5"]);
         assert!(!p.full_tunnel);
@@ -114,11 +119,21 @@ mod tests {
 
     #[test]
     fn push_full_tunnel_and_net30() {
-        let p = parse_push("'PUSH_REPLY,redirect-gateway def1,route 10.8.0.1,ifconfig 10.8.0.6 10.8.0.5'").unwrap();
+        let p = parse_push("'PUSH_REPLY,redirect-gateway def1,route 10.8.0.1,ifconfig 10.8.0.6 10.8.0.5'", &Pushed::default()).unwrap();
         assert!(p.full_tunnel);
         assert_eq!(p.gateway, "10.8.0.5".parse().ok());
         assert_eq!(p.nets, [n("10.8.0.1/32"), n("10.8.0.5/32")]);
-        assert_eq!(parse_push("Initialization Sequence Completed"), None);
+        assert_eq!(parse_push("Initialization Sequence Completed", &Pushed::default()), None);
+    }
+
+    #[test]
+    fn push_in_parts() {
+        let a = parse_push("'PUSH_REPLY,route-gateway 10.8.0.1,route 10.1.0.0 255.255.0.0,push-continuation 2'", &Pushed::default()).unwrap();
+        let b = parse_push("'PUSH_REPLY,route 10.2.0.0 255.255.0.0,ping 10,push-continuation 1'", &a).unwrap();
+        assert_eq!(b.nets, [n("10.1.0.0/16"), n("10.2.0.0/16")]);
+        assert_eq!((b.gateway, b.keepalive), ("10.8.0.1".parse().ok(), Some(10)));
+        // Ответ закончен, следующий начинается заново.
+        assert_eq!(parse_push("'PUSH_REPLY,route 10.3.0.0 255.255.0.0'", &b).unwrap().nets, [n("10.3.0.0/16")]);
     }
 
     #[test]
