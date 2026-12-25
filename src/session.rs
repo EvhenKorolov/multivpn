@@ -2,7 +2,7 @@
 //! через management interface. Менеджер держит сколько угодно таких сессий.
 use crate::{
     health::{nearest_hop, path_to, ping, Probe, Via, Watch},
-    net::{parse_push, Net},
+    net::{parse_push, Net, Pushed},
     profiles::Profile,
     secrets, service,
     settings::data_dir,
@@ -101,6 +101,8 @@ pub struct Snapshot {
 struct Inner {
     view: View,
     nets: Vec<Net>,
+    /// Последний ответ сервера с настройками, возможно ещё не весь.
+    push: Pushed,
     log: VecDeque<String>,
     writer: Option<TcpStream>,
     /// Команды, ждущие отправки: openvpn путает их, если прислать пачкой.
@@ -146,6 +148,30 @@ impl Claim {
 impl Drop for Claim {
     fn drop(&mut self) {
         *lock(&CLAIMED) -= 1;
+    }
+}
+
+/// Где шифровать данные.
+#[derive(Clone, Copy)]
+enum Crypto {
+    /// В драйвере (DCO): в прошлый раз сервер согласился на AES-GCM.
+    Driver,
+    /// В процессе openvpn: быстрый режим выключен или через драйвер не вышло.
+    Process,
+    /// Решает сам openvpn.
+    Auto,
+}
+
+impl Crypto {
+    fn args(self, compat: &[String]) -> String {
+        let compat = || compat.iter().map(|a| format!(" {a}")).collect::<String>();
+        match self {
+            // Любой старый шифр в этих списках запрещает openvpn работать через драйвер,
+            // а серверу, умеющему договариваться, он не нужен.
+            Crypto::Driver => " --data-ciphers AES-256-GCM:AES-128-GCM --data-ciphers-fallback AES-256-GCM".into(),
+            Crypto::Process => compat() + " --disable-dco",
+            Crypto::Auto => compat(),
+        }
     }
 }
 
@@ -243,6 +269,7 @@ impl Manager {
                     tcp: false,
                 },
                 nets: vec![],
+                push: Pushed::default(),
                 log: VecDeque::new(),
                 writer: None,
                 queue: VecDeque::new(),
@@ -615,7 +642,7 @@ impl Session {
         data_dir().join("logs").join(format!("{name}-{stem}.log"))
     }
 
-    fn options(&self, port: u16, log: &str, offload: bool) -> String {
+    fn options(&self, port: u16, log: &str, crypto: Crypto) -> String {
         // Наши параметры идут после --config, чтобы перекрывать одноимённые из профиля.
         // --management-client: openvpn сам подключается к нам и завершается, если мы пропали,
         // поэтому после аварийного закрытия приложения туннели не остаются висеть.
@@ -625,15 +652,7 @@ impl Session {
              --resolv-retry infinite --connect-retry 2 10",
             self.profile.path.display()
         );
-        for a in &self.profile.compat {
-            o.push(' ');
-            o.push_str(a);
-        }
-        if offload {
-            // Запасной шифр нужен только серверам, не умеющим договариваться, а этот умеет.
-            // Устаревшее значение из профиля запрещает openvpn работать через драйвер.
-            o.push_str(" --data-ciphers-fallback AES-256-GCM");
-        }
+        o.push_str(&crypto.args(&self.profile.compat));
         if self.split {
             o.push_str(" --pull-filter ignore \"redirect-gateway\" --pull-filter ignore \"block-outside-dns\"");
         }
@@ -648,16 +667,23 @@ impl Session {
         listener.set_nonblocking(true).map_err(|e| e.to_string())?;
 
         let dir = self.profile.path.parent().unwrap_or(&self.profile.path);
-        let offload = {
+        let crypto = {
             let known = self.fast && lock(&self.stats).offloadable(&self.profile.id);
             let mut i = lock(&self.inner);
             i.came_up = false;
+            i.push = Pushed::default();
             i.view.fast = false;
             i.claim = if known && !i.offload_failed { Claim::take() } else { None };
             i.offload = i.claim.is_some();
-            i.offload
+            if i.offload {
+                Crypto::Driver
+            } else if !self.fast || i.offload_failed {
+                Crypto::Process
+            } else {
+                Crypto::Auto
+            }
         };
-        let process = service::launch(dir, &self.options(port, &log.to_string_lossy(), offload))?;
+        let process = service::launch(dir, &self.options(port, &log.to_string_lossy(), crypto))?;
 
         let started = Instant::now();
         let stream = loop {
@@ -815,10 +841,10 @@ impl Session {
             i.view.fast = true;
             return true;
         }
-        if let Some(push) = parse_push(text) {
+        if let Some(push) = parse_push(text, &i.push) {
             let config = self.profile.routes.iter().copied();
             i.nets.clear();
-            for n in config.chain(push.nets) {
+            for n in config.chain(push.nets.iter().copied()) {
                 if !i.nets.contains(&n) {
                     i.nets.push(n);
                 }
@@ -826,8 +852,9 @@ impl Session {
             i.view.nets = i.nets.iter().map(|n| n.to_string()).collect();
             i.gateway = push.gateway;
             i.keepalive = push.keepalive;
-            i.view.dns = push.dns;
+            i.view.dns = push.dns.clone();
             i.view.full_tunnel = self.profile.full_tunnel || (push.full_tunnel && !self.split);
+            i.push = push;
             return true;
         }
         if i.view.phase != Phase::Connected {
@@ -1001,6 +1028,14 @@ mod tests {
     #[test]
     fn quoting_blocks_command_injection() {
         assert_eq!(quote("a\\b\"c\nsignal SIGTERM"), "\"a\\\\b\\\"csignal SIGTERM\"");
+    }
+
+    #[test]
+    fn old_cipher_does_not_block_driver() {
+        let compat = ["--data-ciphers".to_string(), "AES-256-GCM:AES-256-CBC".into()];
+        assert!(!Crypto::Driver.args(&compat).contains("CBC"));
+        assert_eq!(Crypto::Auto.args(&compat), " --data-ciphers AES-256-GCM:AES-256-CBC");
+        assert!(Crypto::Process.args(&compat).ends_with("CBC --disable-dco"));
     }
 
     #[test]
