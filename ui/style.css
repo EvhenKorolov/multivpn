@@ -113,6 +113,10 @@ canvas { display: block; width: 100%; flex: 1; min-height: 0 }
 .events li:first-child { border: 0 } .events time { color: var(--dim); font-size: 12.5px } .events small { color: var(--dim); font-size: 12.5px }
 .mark { width: 16px; font-weight: 700; text-align: center } .mark.good { color: var(--good) } .mark.bad { color: var(--badtext) }
 
+/* Проверка скорости */
+.checkhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 20px 24px } .checkhead > div { flex: 1 1 240px } .checkhead p { margin-top: 5px } .tiles.gap { margin-top: 14px }
+.opts > .hint { justify-content: flex-start; align-items: flex-start; gap: 12px } .hint .mark { flex: none } .hint .mark.warn { color: var(--warn) } .mark.info { color: var(--h0) } .peak { text-align: right; font-weight: 600; flex: none } .peak small { font-weight: 400 } .plain header .pair { align-items: center }
+
 /* Что нового */
 #news { position: relative } #news.fresh::after { content: ""; position: absolute; left: 30px; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--h0) }
 .newshead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 6px 0 4px } .news > header { align-items: baseline; justify-content: flex-start; gap: 10px } .news time { margin-left: auto; color: var(--dim); font-size: 12.5px } .news ul { padding-left: 18px; display: grid; gap: 5px; max-width: 78ch } .news li::marker { color: var(--dim) }
@@ -182,7 +186,7 @@ dialog { max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); overflow
   .hero { grid-template-columns: minmax(0, 1fr); min-height: 0 } #globe { display: none } .hero .say { padding: 18px 18px 12px } h1 { font-size: 23px }
   .tiles { gap: 10px } .tile { padding: 11px 13px 10px; grid-template-columns: minmax(0, 1fr) } .tile h3, .tile p { grid-column: 1 } .tile .big { font-size: 19px } .tile canvas { display: none }
   .wide > header { flex-wrap: wrap; gap: 6px 16px } .strip { grid-template-columns: minmax(0, 7em) 1fr 6em; gap: 10px }
-  .opts > div:not(.rule, .picks), .rule .line { flex-wrap: wrap; gap: 8px 14px } .rule .line > span { flex: 1 0 70% } .opts > div > span:first-child { flex: 1 1 200px } .pair { flex-wrap: wrap } .pair, .opts .seg { flex: 0 1 auto }
+  .opts > div:not(.rule, .picks, .hint), .rule .line { flex-wrap: wrap; gap: 8px 14px } .rule .line > span { flex: 1 0 70% } .opts > div:not(.hint) > span:first-child { flex: 1 1 200px } .pair { flex-wrap: wrap } .pair, .opts .seg { flex: 0 1 auto }
 }
 @media (max-width: 760px) { main { padding: 4px 14px 18px } #bar { padding-left: 16px } #arrange span { display: none } #arrange { padding: 6px 8px } .cols, .cols.two, .cols.tls { grid-template-columns: 1fr } dialog { padding: 18px } .seg button { padding-inline: 10px } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }

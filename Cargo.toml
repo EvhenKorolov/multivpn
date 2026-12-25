@@ -1,6 +1,6 @@
 [package]
 name = "multivpn"
-version = "0.4.0"
+version = "0.5.0"
 authors = ["Evhen Korolov"]
 license = "MIT"
 repository = "https://github.com/EvhenKorolov/multivpn"
@@ -26,6 +26,9 @@ tauri-plugin-single-instance = "2"
 tauri-plugin-updater = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# Проверка скорости. Обе библиотеки и так нужны обновлениям.
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "rustls-no-provider", "system-proxy"] }
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
 rfd = "0.15"
 winreg = "0.55"
 windows = { version = "0.62", features = [
@@ -46,6 +49,7 @@ features = [
   "Win32_Graphics_Gdi",
   "Win32_NetworkManagement_IpHelper",
   "Win32_NetworkManagement_Ndis",
+  "Win32_NetworkManagement_WiFi",
   "Win32_Networking_WinSock",
   "Win32_Security_Credentials",
   "Win32_System_IO",

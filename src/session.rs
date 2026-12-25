@@ -80,6 +80,9 @@ pub struct View {
     pub ping_via: &'static str,
     /// Шифрует драйвер в ядре Windows, а не процесс openvpn.
     pub fast: bool,
+    /// Шифр данных, как его назвал OpenVPN.
+    pub cipher: String,
+    pub tcp: bool,
 }
 
 #[derive(Serialize)]
@@ -236,6 +239,8 @@ impl Manager {
                     ping_lost: false,
                     ping_via: "",
                     fast: false,
+                    cipher: String::new(),
+                    tcp: false,
                 },
                 nets: vec![],
                 log: VecDeque::new(),
@@ -800,8 +805,12 @@ impl Session {
         self.push_log(text.to_string());
         if let Some(cipher) = text.strip_prefix("Data Channel: cipher '").and_then(|t| t.split('\'').next()) {
             lock(&self.stats).set_cipher(&self.profile.id, cipher);
+            lock(&self.inner).view.cipher = cipher.to_string();
         }
         let mut i = lock(&self.inner);
+        if text.contains(" link remote:") {
+            i.view.tcp = text.starts_with("TCP");
+        }
         if text.starts_with("ovpn-dco device") {
             i.view.fast = true;
             return true;

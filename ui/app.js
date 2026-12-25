@@ -1,6 +1,6 @@
 "use strict";
 let conflicts = [], history = {}, home = null;
-let selected = sessionStorage.page || null; // null это обзор, "settings" настройки, "news" история выпусков
+let selected = sessionStorage.page || null; // null это обзор, "settings" настройки, "news" история выпусков, "check" проверка скорости
 /** Подробное состояние для страницы профиля. */
 function story(id) {
   const s = session(id), p = profile(id);
@@ -239,6 +239,9 @@ function overview() {
     b.onclick = () => { length = n * 60000; for (const x of spans.children) x.ariaChecked = String(x === b); speed.paint(); };
     return b;
   }));
+  const gauge = el("button", { class: "turn", title: T("Проверка скорости"), ariaLabel: T("Проверка скорости") });
+  gauge.innerHTML = '<svg viewBox="0 0 16 16"><path d="M2.700 12.500a6.500 6.500 0 1 1 10.600 0M8 9l3-3.500"/></svg>';
+  gauge.onclick = () => select("check");
   const recent = (id) => (live[id] ?? []).filter((s) => s.t > Date.now() - WINDOW && s.ping != null).map((s) => s.ping);
   const latencies = () => ids().filter((id) => connected(id) && recent(id).length).map((id) => { const v = recent(id); return { name: title(id), color: color(id), low: Math.min(...v), high: Math.max(...v), now: v.at(-1) }; });
   const latency = chart((g, w, h, m) => ranges(g, w, h, m, { items: latencies(), fmt: (v) => `${Math.round(v)} ${units.ms}`, empty: T(ids().some(connected) ? "Измеряю" : "Задержка появится после подключения") }), T("Задержка"));
@@ -265,7 +268,7 @@ function overview() {
   const panels = board({
     hero: el("section", { class: "card hero" }, el("div", { class: "say" }, h1, sub, routes), globe),
     tiles: el("div", { class: "tiles" }, ...Object.values(tiles).map((t) => t.root)),
-    speed: plain(T("Скорость"), T("Получение вверх, отправка вниз"), spans, "", speed, speedLegend),
+    speed: plain(T("Скорость"), T("Получение вверх, отправка вниз"), el("div", { class: "pair" }, gauge, spans), "", speed, speedLegend),
     latency: plain(T("Задержка сетей"), T("Сейчас и разброс за 5 минут"), null, "", latency),
     share: flip({ title: T("Куда уходит трафик"), hint: T("Доли сетей за сутки"), body: day.c, legend: day.leg }, { title: T("Трафик за месяц"), hint: T("Доли сетей за 30 дней"), body: month.c, legend: month.leg }),
     days: flip({ title: T("Трафик по дням"), hint: T("По сетям"), body: days }, { title: T("Трафик по часам"), hint: T("Последние сутки"), body: hours }),
@@ -538,6 +541,7 @@ function settingsPage() {
       row(T("Закрывать в трей"), T("Крестик прячет окно, выход через значок возле часов. С включёнными туннелями или виджетами так происходит всегда."), flag("close_to_tray")),
       row(T("Значок на панели задач"), T("Точка на значке показывает состояние: зелёная на связи, жёлтая восстанавливается"), pin)),
     group(T("Подключение"),
+      row(T("Проверка скорости"), T("Измерит линию и подскажет, что замедляет VPN"), button(T("Открыть"), () => select("check"))),
       row(T("Быстрый режим"), T("Шифрует драйвер OpenVPN в ядре Windows. Работает со второго подключения, если сервер подходит. Изменение действует при следующем подключении"), flag("fast"))),
     group(T("Виджеты"),
       row(T("Виджет на панели задач"), T("Скорость и состояние сетей. Щелчок открывает список подключений"), flag("taskbar_widget")),
@@ -646,7 +650,7 @@ ask.oncancel = (e) => { e.preventDefault(); cancel(); };
 
 /* ---------- Обновление ---------- */
 
-function build() { page = selected === "settings" ? settingsPage() : selected === "news" ? newsPage() : selected ? profilePage(profile(selected)) : overview(); }
+function build() { page = selected === "settings" ? settingsPage() : selected === "news" ? newsPage() : selected === "check" ? checkPage() : selected ? profilePage(profile(selected)) : overview(); }
 function draw() { drawNav(); page?.draw(); drawPrompt(); }
 function select(id) { selected = id; rail(); sessionStorage.page = id ?? ""; $("#tip").hidden = true; build(); draw(); $("main").scrollTop = 0; }
 
@@ -671,7 +675,7 @@ async function reload() {
   const next = JSON.stringify(profiles);
   if (next === signature) return;
   signature = next;
-  if (selected && !["settings", "news"].includes(selected) && !profile(selected)) selected = null;
+  if (selected && !["settings", "news", "check"].includes(selected) && !profile(selected)) selected = null;
   const open = page?.details?.open;
   buildNav();
   build();

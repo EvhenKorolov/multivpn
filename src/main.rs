@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod check;
 mod hotkeys;
 mod i18n;
 mod rules;
@@ -649,6 +650,7 @@ fn main() {
             widgets::fit,
             widgets::levels,
             widgets::toggle_flyout,
+            check::check_line,
             updates::check_update,
             updates::install_update,
             home_country,
