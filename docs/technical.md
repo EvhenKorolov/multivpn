@@ -2,7 +2,7 @@
 
 [Русский](technical.ru.md)
 
-Technical article. It describes the MultiVPN code after release 0.5.1 with OpenVPN Community 2.7.
+Technical article. It describes MultiVPN 0.5.2 with OpenVPN Community 2.7.
 
 **Abstract.** An ordinary VPN client keeps one connection: to reach another network you have to disconnect from the first. MultiVPN keeps several tunnels up at the same time. Each one gets its own OpenVPN process with its own virtual adapter, keys and control channel, and the Windows routing table divides the traffic between them. This article covers the design of such a system, the OpenVPN protocol from handshake to packet format, how a tunnel is chosen for a packet, DNS, detection of lost connections, and the cases where tunnels get in each other's way.
 
@@ -503,7 +503,7 @@ These apply to the current version of MultiVPN:
 - overlaps are searched for only among the IPv4 networks of connected tunnels. IPv6 and a clash with the home network are not checked;
 - DNS conflicts are not detected.
 
-Release 0.5.1 and earlier had three more faults, fixed in the code since then:
+Release 0.5.1 and earlier had three more faults, fixed in 0.5.2:
 
 - when the server sent a long list of settings in several `PUSH_REPLY` messages, only the networks from the last one were remembered. The overlap search could be incomplete;
 - fast mode did not turn on for profiles with an old cipher, such as `cipher AES-256-CBC`, and no `data-ciphers` line;

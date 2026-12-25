@@ -1,6 +1,6 @@
 [package]
 name = "multivpn"
-version = "0.5.1"
+version = "0.5.2"
 authors = ["Evhen Korolov"]
 license = "MIT"
 repository = "https://github.com/EvhenKorolov/multivpn"
