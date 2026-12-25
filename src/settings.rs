@@ -1,4 +1,5 @@
 //! Настройки приложения. Паролей здесь нет, они лежат в диспетчере учётных данных Windows.
+use crate::shortcuts::Shortcut;
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fs, io, path::PathBuf};
 
@@ -50,6 +51,9 @@ impl Default for Prefs {
     }
 }
 
+/// Вместо id профиля в `hotkeys`: показать окно программы.
+pub const SHOW_WINDOW: &str = "window";
+
 #[derive(Default, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
@@ -65,6 +69,12 @@ pub struct Settings {
     pub imported: Vec<PathBuf>,
     /// Удалённые из программы профили OpenVPN Connect и Community. Их файлы не наши, поэтому только прячем.
     pub hidden: Vec<String>,
+    /// Быстрый доступ: id профиля -> ярлыки.
+    pub shortcuts: BTreeMap<String, Vec<Shortcut>>,
+    /// id профиля или SHOW_WINDOW -> сочетание вида Ctrl+Alt+Digit1.
+    pub hotkeys: BTreeMap<String, String>,
+    /// Название обычной сети -> id профиля -> подключать (true) или отключать.
+    pub rules: BTreeMap<String, BTreeMap<String, bool>>,
 }
 
 /// `MULTIVPN_DATA` переопределяет папку данных.

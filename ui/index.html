@@ -11,6 +11,7 @@
 <script src="toasts.js" defer></script>
 <script src="model.js" defer></script>
 <script src="app.js" defer></script>
+<script src="access.js" defer></script>
 </head>
 <body>
 <aside id="side">
@@ -48,6 +49,17 @@
     <h2></h2>
     <p class="sub"></p>
     <menu><button class="quiet" value="no">Отмена</button><button class="danger" value="yes">Удалить</button></menu>
+  </form>
+</dialog>
+<dialog id="link">
+  <form method="dialog">
+    <h2>Быстрый доступ</h2>
+    <p class="sub"></p>
+    <p class="wrong" hidden></p>
+    <label>Что открыть<select name="kind"><option value="rdp">Удалённый рабочий стол</option><option value="web">Сайт</option><option value="folder">Сетевая папка</option><option value="ssh">SSH</option></select></label>
+    <label>Адрес<input name="target" autocomplete="off" spellcheck="false" maxlength="500"></label>
+    <label>Название, если нужно другое<input name="name" autocomplete="off" spellcheck="false" maxlength="60"></label>
+    <menu><button type="button" class="quiet" id="link-cancel">Отмена</button><button class="primary">Добавить</button></menu>
   </form>
 </dialog>
 <dialog id="add">

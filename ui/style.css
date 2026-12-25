@@ -90,17 +90,29 @@ canvas { display: block; width: 100%; flex: 1; min-height: 0 }
 .tile .big { font-size: 22px; white-space: nowrap; margin-top: 3px } .tile canvas { height: 32px } .tile p { grid-column: 1 / 3; width: 0; min-width: 100%; color: var(--dim); font-size: 12.5px; margin-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .cards > .span2 { grid-column: span 2 } .plain { height: 268px; display: flex; flex-direction: column; min-width: 0 } .plain > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px } .plain > header p { color: var(--dim); font-size: 12.5px }
 .plain .seg button { padding: 3px 11px; font-size: 12.5px }
-.hero { display: grid; grid-template-columns: 1fr minmax(280px, 380px); padding: 0; overflow: hidden; min-height: 330px }
-.hero .say { padding: 26px 0 22px 26px; min-width: 0; display: flex; flex-direction: column } .hero .say > p { color: var(--dim); margin: 8px 0 20px; max-width: 46ch }
-#globe { height: 330px; cursor: grab; touch-action: none } #globe:active { cursor: grabbing }
-.route { display: grid; grid-template-columns: 12px minmax(0, 15em) 1fr; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); cursor: pointer }
-.route .key { margin: 0 } .route b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 44%, 380px); padding: 0; overflow: hidden; min-height: 330px }
+.hero .say { padding: 26px 0 22px 26px; min-width: 0; display: flex; flex-direction: column } .hero .say > p { color: var(--dim); margin: 8px 0 16px; max-width: 46ch }
+#globe { height: 330px; align-self: center; cursor: grab; touch-action: none } #globe:active { cursor: grabbing }
+.route { padding: 12px 0 13px; border-top: 1px solid var(--line); cursor: pointer } .route .key { margin: 0; flex: none } .route b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.route header { display: flex; align-items: center; gap: 10px; height: 24px } .route header b { flex: 1; font-size: 15px } .route canvas { flex: none; width: 96px; height: 22px } .route > p, .recent p { color: var(--dim); font-size: 12.5px }
+.route dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px 10px; margin: 8px 0 10px } .route dt { color: var(--dim); font-size: 12px } .route dd { margin: 0; font-weight: 600; white-space: nowrap }
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px } .ip { background: none; border: 0; padding: 1px 0; font-weight: 400; font-size: 12.5px; color: var(--dim) } .ip:hover { background: none; color: var(--text); text-decoration: underline }
+.many .route { padding: 8px 0 9px } .many .route dl { margin: 2px 0 0 } .many .route :is(dt, .foot) { display: none }
+.recent { display: flex; align-items: center; gap: 10px } .recent > div { flex: 1; min-width: 0 } .recent button { padding: 5px 12px }
 .nets { display: flex; flex-wrap: wrap; gap: 6px } .net { border: 1px solid color-mix(in srgb, var(--hue) 65%, transparent); background: color-mix(in srgb, var(--hue) 12%, transparent); border-radius: 7px; padding: 1px 8px; font: 12.5px/1.6 "Cascadia Mono", Consolas, monospace; user-select: text }
 .wide { margin-top: 14px } .wide > header { display: flex; justify-content: space-between; margin-bottom: 10px }
 .strip { display: grid; grid-template-columns: minmax(0, 15em) 1fr 5em; gap: 14px; align-items: center; height: 34px } .strip b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .strip canvas { height: 26px } .strip span { text-align: right }
 .events { list-style: none; padding: 0; overflow-y: auto; flex: 1 } .events li { display: grid; grid-template-columns: 16px 1fr auto; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); align-items: baseline }
 .events li:first-child { border: 0 } .events time { color: var(--dim); font-size: 12.5px } .events small { color: var(--dim); font-size: 12.5px }
 .mark { width: 16px; font-weight: 700; text-align: center } .mark.good { color: var(--good) } .mark.bad { color: var(--badtext) }
+
+/* Быстрый доступ */
+.links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px } .links:empty { display: none } .link { display: flex; align-items: center; gap: 7px; max-width: 100%; padding: 4px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 500 } .link span:not(.kind) { overflow: hidden; text-overflow: ellipsis }
+.link i { width: 8px; height: 8px; border-radius: 50%; background: var(--empty); flex: none } .link[data-state=on] i { background: var(--good) } .link[data-state=bad] i { background: var(--bad); border-radius: 2px } .link[data-state=busy] i { background: var(--warn); animation: pulse .8s infinite alternate }
+.link.more { background: none; border-style: dashed; color: var(--dim) } .many .more { display: none } .kind { display: grid; flex: none } .kind svg { width: 15px; stroke-width: 1.4; color: var(--dim) }
+.named { display: flex; align-items: center; gap: 12px; min-width: 0; overflow-wrap: anywhere } .pair { display: flex; gap: 8px; flex: none } .wait { border-color: var(--h0) }
+.opts > p { display: block; padding: 2px 0 12px; font-size: 12.5px } .opts .warn { color: var(--badtext) }
+.opts > .rule { display: block } .rule header { display: flex; align-items: baseline; gap: 10px; min-height: 30px } .rule header small { color: var(--good) } .rule header button { margin-left: auto } .line { display: flex; align-items: center; gap: 8px; padding: 4px 0 } .line .key { margin: 0; flex: none } .line > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 
 /* Профиль */
 .top { display: grid; grid-template-columns: 172px 1fr auto; gap: 26px; align-items: center; padding: 20px 24px } .top canvas { width: 172px; height: 172px }

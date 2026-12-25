@@ -281,6 +281,10 @@ impl Manager {
         all.iter().for_each(|s| s.request_stop());
     }
 
+    pub fn active(&self) -> HashSet<String> {
+        lock(&self.sessions).iter().filter(|(_, s)| s.active()).map(|(id, _)| id.clone()).collect()
+    }
+
     pub fn any_active(&self) -> bool {
         lock(&self.sessions).values().any(|s| s.active())
     }

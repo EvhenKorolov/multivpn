@@ -310,18 +310,18 @@ pub fn compose(m: &Manual) -> Result<String, String> {
     Ok(out)
 }
 
+/// Название, которое годится для имени файла.
+pub fn clean_name(name: &str) -> String {
+    let safe = name.trim().chars().map(|c| if c.is_control() || "<>:\"/\\|?*".contains(c) { '_' } else { c });
+    safe.take(80).collect::<String>().trim_matches([' ', '.']).to_string()
+}
+
 /// Сохраняет профиль, созданный в программе, и возвращает путь к нему.
 pub fn create(dir: &Path, name: &str, text: &str) -> Result<PathBuf, String> {
     if parse(text).remotes.is_empty() {
         return Err(NO_REMOTE.into());
     }
-    let clean: String = name
-        .trim()
-        .chars()
-        .map(|c| if c.is_control() || "<>:\"/\\|?*".contains(c) { '_' } else { c })
-        .take(80)
-        .collect();
-    let clean = clean.trim_matches([' ', '.']);
+    let clean = clean_name(name);
     if clean.is_empty() {
         return Err("Введите название профиля".into());
     }

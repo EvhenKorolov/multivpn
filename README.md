@@ -14,6 +14,10 @@ Keep several OpenVPN connections up at the same time on Windows. Each network's 
 - Live speed by network, latency comparison, weekly activity map, traffic and stability charts, and a history of drops with their reasons.
 - A taskbar widget and a desktop widget with live speed and connection switches.
 - Fast mode: when the server supports it, encryption runs in the OpenVPN kernel driver (DCO). Connecting takes about a second instead of several.
+- Quick access: shortcuts to remote desktops, sites, shared folders and SSH in each network. A click connects the network and opens the item, and a dot shows whether the server responds.
+- Network rules: connect or disconnect networks when the computer joins a given Wi-Fi or wired network.
+- Global hotkeys for every network.
+- Settings can be saved to a file and restored on another computer, with or without profiles. Passwords are never written to it.
 - The taskbar widget shrinks when the taskbar gets crowded and never covers app icons.
 - Starts with Windows, updates itself from GitHub Releases.
 - English, Ukrainian, Russian. Dark and light themes.

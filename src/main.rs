@@ -1,17 +1,20 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod hotkeys;
 mod i18n;
+mod rules;
 mod updates;
 mod widgets;
 
 use multivpn_core::{
-    geo,
+    geo, network,
     profiles::{self, Profile, Source},
     secrets, service,
     session::{Hooks, Manager, Phase, Snapshot},
     settings::{data_dir, own_profiles_dir, Prefs, ProfileOptions, Settings},
+    shortcuts::{shell_open, Shortcut},
     stats::{History, Sample},
-    system,
+    system, transfer,
 };
 use serde::Serialize;
 use std::{
@@ -54,14 +57,15 @@ impl App {
         self.manager.connect(profile, split, fast);
     }
 
-    /// Возвращает подключения, которые были до обновления программы.
-    fn resume(&self) {
+    /// Возвращает подключения, которые были до обновления программы. false, если обновления не было.
+    fn resume(&self) -> bool {
         let ids = std::mem::take(&mut self.settings().resume);
         if ids.is_empty() {
-            return;
+            return false;
         }
         let _ = self.settings().save();
         self.profiles().into_iter().filter(|p| ids.contains(&p.id)).for_each(|p| self.connect(p));
+        true
     }
 
     fn texts(&self) -> i18n::Texts {
@@ -74,6 +78,7 @@ struct ProfileItem {
     #[serde(flatten)]
     profile: Profile,
     options: ProfileOptions,
+    shortcuts: Vec<Shortcut>,
     /// Файл создан в самой программе и удалится вместе с профилем.
     own: bool,
     saved_password: bool,
@@ -95,6 +100,7 @@ fn list_profiles(app: State<App>) -> Vec<ProfileItem> {
                 server_ip,
                 own: profile.path.parent() == Some(&own_profiles_dir()),
                 options: settings.profiles.get(&profile.id).cloned().unwrap_or_default(),
+                shortcuts: settings.shortcuts.get(&profile.id).cloned().unwrap_or_default(),
                 saved_password: secrets::exists(&profile.id),
                 profile,
             }
@@ -214,7 +220,7 @@ fn add_manual(app: State<App>, name: String, form: profiles::Manual) -> Result<S
 
 /// Убирает профиль из программы. С диска удаляется только файл, который программа создала сама.
 #[tauri::command]
-fn remove_profile(app: State<App>, id: String) -> Result<(), String> {
+fn remove_profile(handle: AppHandle, app: State<App>, id: String) -> Result<(), String> {
     let profile = app.profiles().into_iter().find(|p| p.id == id).ok_or("Файл профиля больше не существует")?;
     app.manager.disconnect(&id);
     if profile.path.parent() == Some(&own_profiles_dir()) {
@@ -225,10 +231,129 @@ fn remove_profile(app: State<App>, id: String) -> Result<(), String> {
     let mut s = app.settings();
     s.imported.retain(|p| p.to_string_lossy() != id);
     s.profiles.remove(&id);
+    s.shortcuts.remove(&id);
+    s.hotkeys.remove(&id);
+    for r in s.rules.values_mut() {
+        r.remove(&id);
+    }
+    s.rules.retain(|_, r| !r.is_empty());
     if profile.source != Source::Imported {
         s.hidden.push(id);
     }
+    s.save().map_err(|e| format!("Не удалось сохранить настройки: {e}"))?;
+    drop(s);
+    hotkeys::apply(&handle);
+    Ok(())
+}
+
+#[tauri::command]
+fn save_shortcuts(app: State<App>, id: String, list: Vec<Shortcut>) -> Result<(), String> {
+    let list = list.iter().take(30).map(Shortcut::checked).collect::<Result<Vec<_>, _>>()?;
+    let mut s = app.settings();
+    s.shortcuts.insert(id, list);
+    s.shortcuts.retain(|_, l| !l.is_empty());
     s.save().map_err(|e| format!("Не удалось сохранить настройки: {e}"))
+}
+
+fn shortcuts_of(app: &App, id: &str) -> Vec<Shortcut> {
+    app.settings().shortcuts.get(id).cloned().unwrap_or_default()
+}
+
+/// Открывает только сохранённый ярлык, а не адрес, присланный страницей.
+#[tauri::command(async)]
+fn open_shortcut(app: State<App>, id: String, index: usize) -> Result<(), String> {
+    shortcuts_of(&app, &id).get(index).ok_or("Ярлык уже удалён")?.open()
+}
+
+/// Отвечают ли серверы из быстрого доступа.
+#[tauri::command(async)]
+fn probe(app: State<App>, id: String) -> Vec<bool> {
+    let list = shortcuts_of(&app, &id);
+    std::thread::scope(|t| {
+        let all: Vec<_> = list.iter().map(|s| t.spawn(|| s.answers())).collect();
+        all.into_iter().map(|h| h.join().unwrap_or(false)).collect()
+    })
+}
+
+#[derive(Serialize)]
+struct Exported {
+    path: String,
+    /// Профили, чей текст не удалось положить в файл.
+    skipped: Vec<String>,
+}
+
+#[tauri::command(async)]
+fn export_settings(app: State<App>, with_profiles: bool) -> Result<Option<Exported>, String> {
+    let Some(path) = rfd::FileDialog::new().add_filter("MultiVPN", &["json"]).set_file_name("MultiVPN.json").save_file()
+    else {
+        return Ok(None);
+    };
+    write_settings(&app, &path, with_profiles).map(Some)
+}
+
+fn write_settings(app: &App, path: &std::path::Path, with_profiles: bool) -> Result<Exported, String> {
+    let mut skipped = vec![];
+    let mut list = vec![];
+    for p in app.profiles() {
+        let text = if with_profiles {
+            transfer::portable(&p.path).map_err(|e| skipped.push(format!("{}: {e}", p.name))).ok()
+        } else {
+            None
+        };
+        list.push((p.id, p.name, text));
+    }
+    let bundle = transfer::export(&app.settings(), list);
+    serde_json::to_vec_pretty(&bundle)
+        .map_err(std::io::Error::from)
+        .and_then(|b| std::fs::write(path, b))
+        .map_err(|e| format!("Не удалось записать файл: {e}"))?;
+    Ok(Exported { path: path.to_string_lossy().into_owned(), skipped })
+}
+
+#[derive(Serialize)]
+struct Imported {
+    matched: usize,
+    added: usize,
+    /// Профили, которых здесь нет, а в файле только их настройки.
+    missing: Vec<String>,
+}
+
+#[tauri::command(async)]
+fn import_settings(handle: AppHandle, app: State<App>) -> Result<Option<Imported>, String> {
+    let Some(path) = rfd::FileDialog::new().add_filter("MultiVPN", &["json"]).pick_file() else { return Ok(None) };
+    read_settings(&handle, &app, &path).map(Some)
+}
+
+fn read_settings(handle: &AppHandle, app: &App, path: &std::path::Path) -> Result<Imported, String> {
+    let text = std::fs::read_to_string(path).map_err(|e| format!("Не удалось прочитать файл: {e}"))?;
+    let bundle = transfer::parse(&text)?;
+    let mut here = app.all_profiles();
+    let mut done = Imported { matched: 0, added: 0, missing: vec![] };
+    let mut ids = vec![];
+    for item in &bundle.profiles {
+        let name = profiles::clean_name(&item.name);
+        let id = if let Some(n) = here.iter().position(|p| profiles::clean_name(&p.name) == name) {
+            done.matched += 1;
+            Some(here.remove(n).id)
+        } else if let Some(text) = &item.text {
+            let id = add_own(app, &item.name, text)?;
+            done.added += 1;
+            Some(id)
+        } else {
+            done.missing.push(item.name.clone());
+            None
+        };
+        ids.push(id);
+    }
+    {
+        let mut s = app.settings();
+        transfer::apply(&mut s, bundle, &ids);
+        s.save().map_err(|e| format!("Не удалось сохранить настройки: {e}"))?;
+    }
+    hotkeys::apply(handle);
+    apply_prefs(handle);
+    let _ = handle.emit("prefs", ());
+    Ok(done)
 }
 
 #[tauri::command]
@@ -244,20 +369,13 @@ fn restore_profile(app: State<App>, id: String) -> Result<(), String> {
     s.save().map_err(|e| format!("Не удалось сохранить настройки: {e}"))
 }
 
-fn open_external(target: &str) {
-    use windows_sys::Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL};
-    let target: Vec<u16> = target.encode_utf16().chain([0]).collect();
-    let null = std::ptr::null;
-    unsafe { ShellExecuteW(std::ptr::null_mut(), null(), target.as_ptr(), null(), null(), SW_SHOWNORMAL) };
-}
-
 /// Открывает одну из заранее известных ссылок, а не любую присланную страницей.
 #[tauri::command]
 fn open_link(what: &str) {
     match what {
-        "openvpn" => open_external("https://openvpn.net/community-downloads/"),
-        "github" => open_external(env!("CARGO_PKG_REPOSITORY")),
-        "data" => open_external(&data_dir().to_string_lossy()),
+        "openvpn" => shell_open("https://openvpn.net/community-downloads/"),
+        "github" => shell_open(env!("CARGO_PKG_REPOSITORY")),
+        "data" => shell_open(&data_dir().to_string_lossy()),
         _ => {}
     }
 }
@@ -400,6 +518,7 @@ fn main() {
     let context = tauri::generate_context!();
     system::set_app_id(&context.config().identifier);
     tauri::Builder::default()
+        .plugin(hotkeys::plugin())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_single_instance::init(|app, _, _| show(app)))
         .setup(|app| {
@@ -439,13 +558,19 @@ fn main() {
                 .build(app)?;
 
             let state = app.state::<App>();
-            let auto: Vec<Profile> = state
-                .profiles()
-                .into_iter()
-                .filter(|p| state.settings().profiles.get(&p.id).is_some_and(|o| o.autoconnect))
-                .collect();
+            // Отдельный поток: спросить Windows о сетях из потока интерфейса нельзя.
+            let networks = std::thread::spawn(network::current).join().unwrap_or_default();
+            let auto: Vec<Profile> = {
+                let list = state.profiles();
+                let s = state.settings();
+                let banned = |id: &str| networks.iter().any(|n| s.rules.get(n).and_then(|r| r.get(id)) == Some(&false));
+                let wanted = |p: &Profile| s.profiles.get(&p.id).is_some_and(|o| o.autoconnect) && !banned(&p.id);
+                list.into_iter().filter(wanted).collect()
+            };
             auto.into_iter().for_each(|p| state.connect(p));
-            state.resume();
+            // После обновления возвращаем всё как было, правила этой сети уже сработали раньше.
+            let seen = if state.resume() { networks } else { vec![] };
+            hotkeys::apply(app.handle());
 
             app.manage(widgets::Widgets::default());
             apply_prefs(app.handle());
@@ -457,7 +582,8 @@ fn main() {
             if !quiet || reopen {
                 show(app.handle());
             }
-            let (a, b) = (app.handle().clone(), app.handle().clone());
+            let (a, b, c) = (app.handle().clone(), app.handle().clone(), app.handle().clone());
+            std::thread::spawn(move || rules::run(c, seen));
             std::thread::spawn(move || widgets::run(a));
             std::thread::spawn(move || updates::run(b));
             Ok(())
@@ -500,6 +626,15 @@ fn main() {
             remove_profile,
             hidden_profiles,
             restore_profile,
+            save_shortcuts,
+            open_shortcut,
+            probe,
+            export_settings,
+            import_settings,
+            hotkeys::hotkeys,
+            hotkeys::set_hotkey,
+            rules::rules,
+            rules::set_rule,
             add_text,
             add_manual,
             open_link,

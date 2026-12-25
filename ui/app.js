@@ -174,6 +174,52 @@ function eventList(ids, n) {
 
 let page = null; // { draw(), frame(now) }
 
+/** Строка сети в шапке обзора. Живёт, пока состав сетей не изменился, обновляются только цифры. */
+function netRow(id) {
+  const spark = chart((g, w, h) => {
+    const now = Math.floor(Date.now() / 1000), at = new Map((live[id] ?? []).slice(-70).map((s) => [Math.floor(s.t / 1000), s.rx + s.tx]));
+    mini(g, w, h, { kind: "line", values: Array.from({ length: 60 }, (_, i) => at.get(now - 60 + i) ?? 0), color: color(id) });
+  }, T("Скорость"));
+  const cells = Object.fromEntries(["Получение", "Отправка", "Задержка", "На связи"].map((k) => [k, el("dd", { class: "num" })]));
+  const nets = el("div", { class: "nets" }), ip = el("button", { class: "ip", title: T("Скопировать адрес") }), note = el("p");
+  const facts = el("dl", {}, ...Object.entries(cells).map(([k, dd]) => el("div", {}, el("dt", { textContent: T(k) }), dd)));
+  const foot = el("div", { class: "foot" }, nets, ip), links = linkBar(id);
+  let shown = "", copied = 0;
+  ip.onclick = async (e) => {
+    e.stopPropagation();
+    try { await navigator.clipboard.writeText(session(id).ip); copied = Date.now(); draw(); } catch (x) { fail(x); }
+  };
+  const root = el("div", { class: "route", hue: hue(id), onclick: () => select(id) },
+    el("header", {}, el("i", { class: "key" }), el("b", { textContent: title(id), title: profile(id).name }), spark), facts, foot, note, links.root);
+  function draw() {
+    const s = session(id), on = connected(id);
+    links.draw();
+    facts.hidden = foot.hidden = !on; note.hidden = on;
+    if (!on) { note.textContent = story(id); return; }
+    cells["Получение"].textContent = `↓ ${rate(last(id, "rx"))}`;
+    cells["Отправка"].textContent = `↑ ${rate(last(id, "tx"))}`;
+    cells["Задержка"].textContent = s.ping == null ? "–" : `${Math.round(s.ping)} ${units.ms}`;
+    cells["На связи"].textContent = uptime(Date.now() - s.since);
+    const chips = netChips(s);
+    if (shown !== chips.textContent) { shown = chips.textContent; nets.replaceChildren(...chips.childNodes); }
+    ip.hidden = !s.ip;
+    ip.textContent = Date.now() - copied < 1500 ? T("Скопировано") : T("Ваш адрес {0}", s.ip);
+    spark.paint();
+  }
+  return { root, draw };
+}
+
+/** Когда ничего не включено, на том же месте недавние сети. */
+function recentRow(id) {
+  const h = history[id], month = Object.entries(h?.hours ?? {}).filter(([k]) => +k > Date.now() / 3600000 - 720).reduce((a, [, v]) => a + v[0] + v[1], 0);
+  const when = new Date(h.events.at(-1).t).toLocaleString(LANG, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const go = el("button", { textContent: T("Подключить") }), links = linkBar(id, { add: false });
+  go.onclick = (e) => { e.stopPropagation(); toggle(id); };
+  const root = el("div", { class: "route recent", hue: hue(id), onclick: () => select(id) },
+    el("i", { class: "key" }), el("div", {}, el("b", { textContent: title(id), title: profile(id).name }), el("p", { textContent: `${T("Последний раз {0}", when)}${month ? `, ${bytes(month)} ${T("за 30 дней")}` : ""}` }), links.root), go);
+  return { root, draw: links.draw };
+}
+
 function overview() {
   const ids = () => profiles.map((p) => p.id), used = () => ids().filter((id) => live[id]?.length || history[id]);
   const h1 = el("h1"), sub = el("p"), routes = el("div"), globe = makeGlobe(), notes = el("div");
@@ -210,7 +256,7 @@ function overview() {
   const map = chart((g, w, h, m) => heat(g, w, h, m, { ...week(ids()), color: ink.hues[0], empty: T(NO_TRAFFIC) }), T("Активность по часам"));
   const plain = (name, hint, extra, cls, ...body) => el("section", { class: `card plain ${cls}` }, el("header", {}, el("div", {}, el("h3", { textContent: name }), el("p", { textContent: hint })), extra), ...body);
   const strips = el("div"), events = el("ul", { class: "events" });
-  let stripFor = "", stripCanvases = [];
+  let stripFor = "", stripCanvases = [], rowsFor = "", rows = [];
 
   $("#page").replaceChildren(notes,
     el("section", { class: "card hero" }, el("div", { class: "say" }, h1, sub, routes), globe),
@@ -230,11 +276,15 @@ function overview() {
       h1.textContent = on.length ? plural(on.length, "ready") : T("Нет активных сетей");
       sub.textContent = on.length ? T("Адреса из этих диапазонов открываются через свой VPN, остальное идёт напрямую.") : T("Включите одно или несколько подключений слева. Они будут работать одновременно.");
       if (on.some((p) => session(p.id).full_tunnel)) sub.textContent = T("Обычный интернет сейчас тоже идёт через VPN.");
-      routes.replaceChildren(...on.map((p) => {
-        const r = el("div", { class: "route", hue: hue(p.id) }, el("i", { class: "key" }), el("b", { textContent: title(p.id), title: p.name }), netChips(session(p.id)));
-        r.onclick = () => select(p.id);
-        return r;
-      }));
+      const busy = ids().filter(active), recents = busy.length ? [] : ids().filter((id) => history[id]?.events.length).sort((a, b) => history[b].events.at(-1).t - history[a].events.at(-1).t).slice(0, 3);
+      const key = JSON.stringify([profiles.map((p) => p.shortcuts), busy, recents.map((id) => [id, history[id].events.at(-1).t])]);
+      if (rowsFor !== key) {
+        rowsFor = key;
+        rows = [...busy.map(netRow), ...recents.map(recentRow)];
+        routes.className = `routes${busy.length > 2 ? " many" : ""}`;
+        routes.replaceChildren(...rows.map((r) => r.root));
+      }
+      for (const r of rows) r.draw();
       globe.set(profiles.filter((p) => p.country).map((p) => ({ hue: hue(p.id), cc: p.country, on: connected(p.id) })), home);
       notes.replaceChildren(...conflicts.map((c) => el("div", { class: "notice" }, el("p", {
         textContent: c.net === "0.0.0.0/0"
@@ -340,6 +390,7 @@ function profilePage(p) {
       flip({ title: T("Скорость"), hint: T("За 5 минут"), body: traffic, legend: trafficLegend }, { title: T("Трафик по дням"), hint: T("Две недели"), body: days }),
       flip(latencyFace, { title: T("Задержка в цифрах"), hint: T("За 5 минут"), body: el("div", {}, numbers) }),
       flip(gridFace, { title: T("Обрывы и события"), hint: T("Последние 50"), body: events }, "wide1")),
+    linkGroup(id),
     el("section", { class: "card wide opts" },
       option("split", T("Только сети VPN"), T("Обычный интернет не пойдёт через этот VPN, даже если сервер попросит")),
       option("autoconnect", T("Подключать при запуске"), T("Сразу после открытия MultiVPN")),
@@ -483,6 +534,7 @@ function settingsPage() {
       row(T("Место на панели задач"), null, choice("taskbar_side", [["left", T("Слева")], ["right", T("У часов")]]), () => prefs.taskbar_widget),
       row(T("Виджет на рабочем столе"), T("Список сетей с выключателями и график. Перетаскивается за заголовок"), flag("desktop_widget")),
       row(T("Поверх всех окон"), T("Иначе виджет лежит под окнами, на обоях"), flag("desktop_on_top"), () => prefs.desktop_widget)),
+    ruleGroup(), keyGroup(), moveGroup(),
     hiddenGroup,
     group(T("Обновления"),
       row(T("Обновлять автоматически"), T("Проверка каждые 6 часов. Установка сама пройдёт, когда окно спрятано и нет подключений"), flag("auto_update")),

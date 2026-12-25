@@ -106,30 +106,8 @@ fn parse_reply(text: &str) -> Result<u32, String> {
 
 /// Сколько адаптеров драйвера OpenVPN сейчас свободно: один адаптер держит один туннель.
 pub fn free_offload_adapters() -> usize {
-    use windows_sys::Win32::NetworkManagement::Ndis::IfOperStatusUp;
-    let mut size = 32 * 1024u32;
-    for _ in 0..3 {
-        let mut buf = vec![0u64; size as usize / 8 + 1];
-        let first = buf.as_mut_ptr().cast::<IP_ADAPTER_ADDRESSES_LH>();
-        match unsafe { GetAdaptersAddresses(AF_INET as u32, GAA_FLAG_INCLUDE_ALL_INTERFACES, ptr::null(), first, &mut size) } {
-            0 => {
-                let (mut at, mut free) = (first.cast_const(), 0);
-                while let Some(a) = unsafe { at.as_ref() } {
-                    let mut n = 0;
-                    while unsafe { *a.Description.add(n) } != 0 {
-                        n += 1;
-                    }
-                    let name = String::from_utf16_lossy(unsafe { std::slice::from_raw_parts(a.Description, n) });
-                    free += (name.starts_with("OpenVPN Data Channel Offload") && a.OperStatus != IfOperStatusUp) as usize;
-                    at = a.Next;
-                }
-                return free;
-            }
-            111 => {} // ERROR_BUFFER_OVERFLOW: size уже исправлен
-            _ => break,
-        }
-    }
-    0
+    let ours = |a: &crate::network::Adapter| a.description.starts_with("OpenVPN Data Channel Offload") && !a.up;
+    crate::network::adapters().iter().filter(|a| ours(a)).count()
 }
 
 /// PID процесса на другом конце локального соединения. Нужен, чтобы отдавать пароли
