@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" role="img"><title>Encapsulation of an IP packet in an OpenVPN P_DATA_V2 packet</title>
+<defs><marker id="m2468b4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2468b4"/></marker><marker id="mb45a12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45a12"/></marker><marker id="m24794a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#24794a"/></marker><marker id="m5b6b7b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6b7b"/></marker><marker id="mb3302f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3302f"/></marker><marker id="m1b2733" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1b2733"/></marker></defs>
+<rect x=".5" y=".5" width="959" height="429" rx="12" fill="#ffffff" stroke="#c5d0da"/>
+<text x="24" y="34" font-size="14" fill="#1b2733" font-weight="600" text-anchor="start">1. The program&#x27;s packet as the virtual adapter sees it</text>
+<rect x="410" y="48" width="130" height="50" rx="7" fill="#e3effc" stroke="#2468b4" stroke-width="1.4"/>
+<text x="475.0" y="68.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">IP</text>
+<text x="475.0" y="86.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">20 B</text>
+<rect x="540" y="48" width="120" height="50" rx="7" fill="#e3effc" stroke="#2468b4" stroke-width="1.4"/>
+<text x="600.0" y="68.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">TCP</text>
+<text x="600.0" y="86.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">20 B</text>
+<rect x="660" y="48" width="276" height="50" rx="7" fill="#e3effc" stroke="#2468b4" stroke-width="1.4"/>
+<text x="798.0" y="68.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">Program data</text>
+<text x="798.0" y="86.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">L − 40 B</text>
+<text x="24" y="150" font-size="14" fill="#1b2733" font-weight="600" text-anchor="start">2. OpenVPN data channel: AES-256-GCM</text>
+<rect x="170" y="166" width="80" height="58" rx="7" fill="#fdebd9" stroke="#b45a12" stroke-width="1.4"/>
+<text x="210.0" y="191.05" font-size="13" fill="#1b2733" font-weight="600" text-anchor="middle">op + key</text>
+<text x="210.0" y="208.05" font-size="11" fill="#5b6b7b" font-weight="400" text-anchor="middle">1 B</text>
+<rect x="250" y="166" width="80" height="58" rx="7" fill="#fdebd9" stroke="#b45a12" stroke-width="1.4"/>
+<text x="290.0" y="191.05" font-size="13" fill="#1b2733" font-weight="600" text-anchor="middle">peer-id</text>
+<text x="290.0" y="208.05" font-size="11" fill="#5b6b7b" font-weight="400" text-anchor="middle">3 B</text>
+<rect x="330" y="166" width="86" height="58" rx="7" fill="#fdebd9" stroke="#b45a12" stroke-width="1.4"/>
+<text x="373.0" y="191.05" font-size="13" fill="#1b2733" font-weight="600" text-anchor="middle">packet-id</text>
+<text x="373.0" y="208.05" font-size="11" fill="#5b6b7b" font-weight="400" text-anchor="middle">4 B</text>
+<rect x="416" y="166" width="84" height="58" rx="7" fill="#fdebd9" stroke="#b45a12" stroke-width="1.4"/>
+<text x="458.0" y="191.05" font-size="13" fill="#1b2733" font-weight="600" text-anchor="middle">GCM tag</text>
+<text x="458.0" y="208.05" font-size="11" fill="#5b6b7b" font-weight="400" text-anchor="middle">16 B</text>
+<rect x="500" y="166" width="436" height="58" rx="7" fill="#e2f3e8" stroke="#24794a" stroke-width="1.4"/>
+<text x="718.0" y="190.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">Encrypted packet from step 1</text>
+<text x="718.0" y="208.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">L bytes</text>
+<path d="M410 98 L500 165" fill="none" stroke="#c5d0da" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M936 98 L936 165" fill="none" stroke="#c5d0da" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="24" y="276" font-size="14" fill="#1b2733" font-weight="600" text-anchor="start">3. Packet in the provider&#x27;s network</text>
+<rect x="24" y="292" width="80" height="58" rx="7" fill="#eef1f4" stroke="#5b6b7b" stroke-width="1.4"/>
+<text x="64.0" y="316.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">IP</text>
+<text x="64.0" y="334.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">20 B</text>
+<rect x="104" y="292" width="66" height="58" rx="7" fill="#eef1f4" stroke="#5b6b7b" stroke-width="1.4"/>
+<text x="137.0" y="316.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">UDP</text>
+<text x="137.0" y="334.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">8 B</text>
+<rect x="170" y="292" width="766" height="58" rx="7" fill="#e2f3e8" stroke="#24794a" stroke-width="1.4"/>
+<text x="553.0" y="316.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">UDP payload: OpenVPN header and ciphertext</text>
+<text x="553.0" y="334.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">24 + L bytes</text>
+<path d="M170 224 L170 291" fill="none" stroke="#c5d0da" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M936 224 L936 291" fill="none" stroke="#c5d0da" stroke-width="1.8" stroke-dasharray="6 5"/>
+<text x="24" y="384" font-size="14" fill="#1b2733" font-weight="600" text-anchor="start">Overhead: 20 + 8 + 1 + 3 + 4 + 16 = 52 bytes per packet.</text>
+<text x="24" y="408" font-size="13" fill="#5b6b7b" font-weight="400" text-anchor="start">The first 8 bytes of the OpenVPN header are not encrypted, but the GCM tag protects them from tampering.</text>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" width="960" height="330" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" role="img"><title>Две сети с одинаковыми адресами</title>
+<defs><marker id="m2468b4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2468b4"/></marker><marker id="mb45a12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45a12"/></marker><marker id="m24794a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#24794a"/></marker><marker id="m5b6b7b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6b7b"/></marker><marker id="mb3302f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3302f"/></marker><marker id="m1b2733" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1b2733"/></marker></defs>
+<rect x=".5" y=".5" width="959" height="329" rx="12" fill="#ffffff" stroke="#c5d0da"/>
+<rect x="24" y="120" width="190" height="70" rx="7" fill="#eef1f4" stroke="#5b6b7b" stroke-width="1.4"/>
+<text x="119.0" y="150.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">Пакет программы</text>
+<text x="119.0" y="168.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">куда: 192.168.1.10</text>
+<rect x="290" y="40" width="330" height="70" rx="7" fill="#e3effc" stroke="#2468b4" stroke-width="1.4"/>
+<text x="455.0" y="70.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">192.168.1.0/24 → адаптер A</text>
+<text x="455.0" y="88.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">метрика меньше: маршрут выбран</text>
+<rect x="290" y="200" width="330" height="70" rx="7" fill="#fdebd9" stroke="#b45a12" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="455.0" y="230.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">192.168.1.0/24 → адаптер B</text>
+<text x="455.0" y="248.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">метрика больше: маршрут не используется</text>
+<rect x="700" y="40" width="236" height="70" rx="7" fill="#e3effc" stroke="#2468b4" stroke-width="1.4"/>
+<text x="818.0" y="70.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">192.168.1.10 в сети A</text>
+<text x="818.0" y="88.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">доступен</text>
+<rect x="700" y="200" width="236" height="70" rx="7" fill="#fbe3e3" stroke="#b3302f" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="818.0" y="230.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">192.168.1.10 в сети B</text>
+<text x="818.0" y="248.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">недоступен</text>
+<path d="M214 145 L289 80" fill="none" stroke="#2468b4" stroke-width="1.8" marker-end="url(#m2468b4)"/>
+<path d="M620 75 L699 75" fill="none" stroke="#2468b4" stroke-width="1.8" marker-end="url(#m2468b4)"/>
+<path d="M214 165 L289 230" fill="none" stroke="#5b6b7b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#m5b6b7b)"/>
+<path d="M620 235 L699 235" fill="none" stroke="#5b6b7b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#m5b6b7b)"/>
+<text x="24" y="308" font-size="13" fill="#5b6b7b" font-weight="400" text-anchor="start">Префиксы равны, поэтому решает метрика. Второй сервер недостижим, хотя оба туннеля подключены.</text>
+</svg>

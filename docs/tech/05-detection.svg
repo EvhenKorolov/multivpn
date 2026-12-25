@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" role="img"><title>Когда замечен обрыв: MultiVPN и сам OpenVPN</title>
+<defs><marker id="m2468b4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2468b4"/></marker><marker id="mb45a12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45a12"/></marker><marker id="m24794a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#24794a"/></marker><marker id="m5b6b7b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6b7b"/></marker><marker id="mb3302f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3302f"/></marker><marker id="m1b2733" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1b2733"/></marker></defs>
+<rect x=".5" y=".5" width="959" height="299" rx="12" fill="#ffffff" stroke="#c5d0da"/>
+<text x="24" y="34" font-size="14" fill="#1b2733" font-weight="600" text-anchor="start">Сервер замолчал в момент t = 0, keepalive 10 60</text>
+<path d="M200 60 L200 232" fill="none" stroke="#c5d0da" stroke-width="1"/>
+<text x="200" y="252" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">0 с</text>
+<path d="M310 60 L310 232" fill="none" stroke="#c5d0da" stroke-width="1"/>
+<text x="310" y="252" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">10 с</text>
+<path d="M420 60 L420 232" fill="none" stroke="#c5d0da" stroke-width="1"/>
+<text x="420" y="252" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">20 с</text>
+<path d="M530 60 L530 232" fill="none" stroke="#c5d0da" stroke-width="1"/>
+<text x="530" y="252" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">30 с</text>
+<path d="M640 60 L640 232" fill="none" stroke="#c5d0da" stroke-width="1"/>
+<text x="640" y="252" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">40 с</text>
+<path d="M750 60 L750 232" fill="none" stroke="#c5d0da" stroke-width="1"/>
+<text x="750" y="252" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">50 с</text>
+<path d="M860 60 L860 232" fill="none" stroke="#c5d0da" stroke-width="1"/>
+<text x="860" y="252" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">60 с</text>
+<text x="24" y="101" font-size="14" fill="#1b2733" font-weight="600" text-anchor="start">MultiVPN</text>
+<rect x="200" y="82" width="264" height="30" rx="4" fill="#2468b4"/>
+<text x="474" y="102" font-size="13" fill="#2468b4" font-weight="600" text-anchor="start">≈ 24 с: перезапуск туннеля</text>
+<text x="24" y="161" font-size="14" fill="#1b2733" font-weight="600" text-anchor="start">Только OpenVPN</text>
+<rect x="200" y="142" width="660" height="30" rx="4" fill="#5b6b7b"/>
+<text x="850" y="162" font-size="13" fill="#ffffff" font-weight="600" text-anchor="end">60 с: ping-restart</text>
+<circle cx="310" cy="208" r="6" fill="#fff" stroke="#b3302f" stroke-width="2"/>
+<circle cx="420" cy="208" r="6" fill="#fff" stroke="#b3302f" stroke-width="2"/>
+<text x="24" y="213" font-size="14" fill="#1b2733" font-weight="600" text-anchor="start">Пропущенный ping</text>
+<text x="24" y="282" font-size="13" fill="#5b6b7b" font-weight="400" text-anchor="start">Порог MultiVPN: тишина дольше 2 · 10 + 3 = 23 с. Проверка идёт раз в 2 с, поэтому срабатывание немного позже порога.</text>
+</svg>

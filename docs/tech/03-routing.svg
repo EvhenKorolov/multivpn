@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" role="img"><title>Выбор туннеля по самому длинному префиксу</title>
+<defs><marker id="m2468b4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2468b4"/></marker><marker id="mb45a12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45a12"/></marker><marker id="m24794a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#24794a"/></marker><marker id="m5b6b7b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6b7b"/></marker><marker id="mb3302f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3302f"/></marker><marker id="m1b2733" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1b2733"/></marker></defs>
+<rect x=".5" y=".5" width="959" height="469" rx="12" fill="#ffffff" stroke="#c5d0da"/>
+<text x="24" y="34" font-size="13" fill="#5b6b7b" font-weight="600" text-anchor="start">Пакеты программ</text>
+<text x="300" y="34" font-size="13" fill="#5b6b7b" font-weight="600" text-anchor="start">Таблица маршрутов Windows</text>
+<text x="700" y="34" font-size="13" fill="#5b6b7b" font-weight="600" text-anchor="start">Выход</text>
+<rect x="24" y="52" width="200" height="54" rx="7" fill="#e3effc" stroke="#2468b4" stroke-width="1.4"/>
+<text x="124.0" y="83.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">Куда: 10.50.0.5</text>
+<rect x="300" y="52" width="320" height="54" rx="7" fill="#e3effc" stroke="#2468b4" stroke-width="1.4"/>
+<text x="460.0" y="74.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">10.50.0.0/24</text>
+<text x="460.0" y="92.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">самый точный из подходящих</text>
+<rect x="700" y="52" width="236" height="54" rx="7" fill="#e3effc" stroke="#2468b4" stroke-width="1.4"/>
+<text x="818.0" y="74.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">Адаптер A</text>
+<text x="818.0" y="92.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">офис</text>
+<path d="M224 79 L299 79" fill="none" stroke="#2468b4" stroke-width="1.8" marker-end="url(#m2468b4)"/>
+<path d="M620 79 L699 79" fill="none" stroke="#2468b4" stroke-width="1.8" marker-end="url(#m2468b4)"/>
+<rect x="24" y="130" width="200" height="54" rx="7" fill="#fdebd9" stroke="#b45a12" stroke-width="1.4"/>
+<text x="124.0" y="161.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">Куда: 192.168.77.10</text>
+<rect x="300" y="130" width="320" height="54" rx="7" fill="#fdebd9" stroke="#b45a12" stroke-width="1.4"/>
+<text x="460.0" y="152.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">192.168.77.0/24</text>
+<text x="460.0" y="170.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">самый точный из подходящих</text>
+<rect x="700" y="130" width="236" height="54" rx="7" fill="#fdebd9" stroke="#b45a12" stroke-width="1.4"/>
+<text x="818.0" y="152.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">Адаптер B</text>
+<text x="818.0" y="170.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">склад</text>
+<path d="M224 157 L299 157" fill="none" stroke="#b45a12" stroke-width="1.8" marker-end="url(#mb45a12)"/>
+<path d="M620 157 L699 157" fill="none" stroke="#b45a12" stroke-width="1.8" marker-end="url(#mb45a12)"/>
+<rect x="24" y="208" width="200" height="54" rx="7" fill="#e2f3e8" stroke="#24794a" stroke-width="1.4"/>
+<text x="124.0" y="239.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">Куда: 172.20.4.8</text>
+<rect x="300" y="208" width="320" height="54" rx="7" fill="#e2f3e8" stroke="#24794a" stroke-width="1.4"/>
+<text x="460.0" y="230.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">172.20.0.0/16</text>
+<text x="460.0" y="248.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">самый точный из подходящих</text>
+<rect x="700" y="208" width="236" height="54" rx="7" fill="#e2f3e8" stroke="#24794a" stroke-width="1.4"/>
+<text x="818.0" y="230.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">Адаптер C</text>
+<text x="818.0" y="248.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">лаборатория</text>
+<path d="M224 235 L299 235" fill="none" stroke="#24794a" stroke-width="1.8" marker-end="url(#m24794a)"/>
+<path d="M620 235 L699 235" fill="none" stroke="#24794a" stroke-width="1.8" marker-end="url(#m24794a)"/>
+<rect x="24" y="286" width="200" height="54" rx="7" fill="#eef1f4" stroke="#5b6b7b" stroke-width="1.4"/>
+<text x="124.0" y="317.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">Куда: 1.1.1.1</text>
+<rect x="300" y="286" width="320" height="54" rx="7" fill="#eef1f4" stroke="#5b6b7b" stroke-width="1.4"/>
+<text x="460.0" y="308.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">0.0.0.0/0</text>
+<text x="460.0" y="326.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">ничего точнее не нашлось</text>
+<rect x="700" y="286" width="236" height="54" rx="7" fill="#eef1f4" stroke="#5b6b7b" stroke-width="1.4"/>
+<text x="818.0" y="308.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">Wi-Fi</text>
+<text x="818.0" y="326.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">обычный интернет</text>
+<path d="M224 313 L299 313" fill="none" stroke="#5b6b7b" stroke-width="1.8" marker-end="url(#m5b6b7b)"/>
+<path d="M620 313 L699 313" fill="none" stroke="#5b6b7b" stroke-width="1.8" marker-end="url(#m5b6b7b)"/>
+<rect x="24" y="376" width="912" height="70" rx="7" fill="#eef1f4" stroke="#5b6b7b" stroke-width="1.4"/>
+<text x="480.0" y="406.9" font-size="14" fill="#1b2733" font-weight="600" text-anchor="middle">Программы ничего не знают о VPN</text>
+<text x="480.0" y="424.9" font-size="12" fill="#5b6b7b" font-weight="400" text-anchor="middle">Туннель выбирает Windows для каждого пакета отдельно, по адресу назначения. MultiVPN в передаче данных не участвует.</text>
+</svg>
