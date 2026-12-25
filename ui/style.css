@@ -99,7 +99,7 @@ canvas { display: block; width: 100%; flex: 1; min-height: 0 }
 .routes { container: routes / inline-size }
 .route { display: grid; grid-template-columns: 9px minmax(0, 1fr) 96px; align-items: center; gap: 5px 10px; padding: 9px 0 10px; border-top: 1px solid var(--line); cursor: pointer } .route .key { margin: 0 } .route b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .route > b { font-size: 15px }
 .route canvas { width: 96px; height: 22px; grid-area: 1 / 3 } .route > p { grid-column: 2 / -1 } .route > p, .recent p { color: var(--dim); font-size: 12.5px }
-.route dl { grid-area: 2 / 2 / 3 / -1; display: grid; grid-template-columns: 1.35fr 1.35fr 1fr 62px; gap: 10px; margin: 0 } .route dt { display: none } .route dd { margin: 0; font-weight: 600; font-size: 13.5px; white-space: nowrap } .route dl > :last-child { text-align: right }
+.route dl { grid-area: 2 / 2 / 3 / -1; display: grid; grid-template-columns: 1.35fr 1.35fr 1fr 62px; gap: 10px; margin: 0 } .route dt { display: none } .route dd { margin: 0; font-weight: 600; font-size: 13.5px; white-space: nowrap } .route dd.rest, .rates .rest { font-weight: 400; color: var(--dim) } .route dl > :last-child { text-align: right }
 .foot { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px } .foot .links { margin: 0 } .foot .link { padding: 1px 9px } .ip { background: none; border: 0; padding: 1px 4px; font-weight: 400; font-size: 12.5px; color: var(--dim) } .ip:hover { background: none; color: var(--text); text-decoration: underline }
 @container routes (min-width: 560px) {
   .route { grid-template-columns: 9px minmax(0, 1fr) 368px 96px } .route canvas { grid-area: 1 / 4 } .route dl { grid-area: 1 / 3; grid-template-columns: 104px 104px 58px 72px }
@@ -185,6 +185,7 @@ dialog { max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); overflow
   .panels { --third: 100% } .cards { grid-template-columns: minmax(0, 1fr) } .cards > .wide1 { grid-column: auto }
   .hero { grid-template-columns: minmax(0, 1fr); min-height: 0 } #globe { display: none } .hero .say { padding: 18px 18px 12px } h1 { font-size: 23px }
   .tiles { gap: 10px } .tile { padding: 11px 13px 10px; grid-template-columns: minmax(0, 1fr) } .tile h3, .tile p { grid-column: 1 } .tile .big { font-size: 19px } .tile canvas { display: none }
+  .plain > header { flex-wrap: wrap } .plain > header .pair { flex-wrap: nowrap }
   .wide > header { flex-wrap: wrap; gap: 6px 16px } .strip { grid-template-columns: minmax(0, 7em) 1fr 6em; gap: 10px }
   .opts > div:not(.rule, .picks, .hint), .rule .line { flex-wrap: wrap; gap: 8px 14px } .rule .line > span { flex: 1 0 70% } .opts > div:not(.hint) > span:first-child { flex: 1 1 200px } .pair { flex-wrap: wrap } .pair, .opts .seg { flex: 0 1 auto }
 }

@@ -319,6 +319,8 @@ const WORDS = {
   "Проверка уже идёт": ["Перевірка вже триває", "The check is already running"],
   "Не удалось измерить скорость": ["Не вдалося виміряти швидкість", "Could not measure the speed"],
   "Нет связи с сервером замера speed.cloudflare.com": ["Немає зв'язку із сервером вимірювання speed.cloudflare.com", "No connection to the test server speed.cloudflare.com"],
+  "простаивает": ["простоює", "idle"],
+  "Через этот VPN сейчас ничего не передаётся": ["Через цей VPN зараз нічого не передається", "Nothing is going through this VPN right now"],
   "Быстрый режим": ["Швидкий режим", "Fast mode"], "Режим": ["Режим", "Mode"], "Быстрый": ["Швидкий", "Fast"], "Обычный": ["Звичайний", "Standard"],
   "Шифрует драйвер OpenVPN в ядре Windows. Работает со второго подключения, если сервер подходит. Изменение действует при следующем подключении": ["Шифрує драйвер OpenVPN у ядрі Windows. Працює з другого підключення, якщо сервер підходить. Зміна діє з наступного підключення", "The OpenVPN driver encrypts inside the Windows kernel. Starts from the second connection if the server is suitable. A change applies to the next connection"],
   "Обновлять автоматически": ["Оновлювати автоматично", "Update automatically"],

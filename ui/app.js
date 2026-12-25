@@ -90,8 +90,11 @@ function flip(front, back, cls = "") {
 const legend = () => el("div", { class: "legend" });
 const legendItem = (h, name, value) => el("span", { ...(h == null ? {} : { hue: h }) }, el("i", { class: "key" }), `${name} `, value ? el("b", { class: "num", textContent: value }) : null);
 
+/** Через сеть идут только служебные пакеты: меньше 8 КБ за последние 8 секунд. */
+const resting = (id) => (live[id] ?? []).slice(-8).reduce((a, s) => a + s.rx + s.tx, 0) < 8192;
+const RESTING = "Через этот VPN сейчас ничего не передаётся";
 const rateItem = (id) => el("span", { hue: hue(id) }, el("i", { class: "key" }), el("span", { class: "name", textContent: title(id), title: title(id) }),
-  ...(connected(id) ? [["↓", "rx"], ["↑", "tx"]].map(([a, k]) => el("b", { class: "num", textContent: `${a} ${rate(last(id, k))}` })) : []));
+  ...(connected(id) && resting(id) ? [el("span", { class: "rest", textContent: T("простаивает"), title: T(RESTING) })] : connected(id) ? [["↓", "rx"], ["↑", "tx"]].map(([a, k]) => el("b", { class: "num", textContent: `${a} ${rate(last(id, k))}` })) : []));
 
 const points = (id, f) => (live[id] ?? []).map((s) => [s.t, f(s)]);
 const WINDOW = 5 * 60000;
@@ -200,8 +203,11 @@ function netRow(id) {
     links.draw();
     facts.hidden = spark.hidden = nets.hidden = !on; note.hidden = on;
     if (!on) { note.textContent = story(id); ip.hidden = true; return; }
-    cells["Получение"].textContent = `↓ ${rate(last(id, "rx"))}`;
-    cells["Отправка"].textContent = `↑ ${rate(last(id, "tx"))}`;
+    const rest = resting(id), rx = cells["Получение"], tx = cells["Отправка"];
+    rx.textContent = rest ? T("простаивает") : `↓ ${rate(last(id, "rx"))}`;
+    tx.textContent = rest ? "" : `↑ ${rate(last(id, "tx"))}`;
+    rx.classList.toggle("rest", rest);
+    rx.parentElement.title = T(rest ? RESTING : "Получение");
     cells["Задержка"].textContent = s.ping == null ? "–" : `${Math.round(s.ping)} ${units.ms}`;
     cells["На связи"].textContent = uptime(Date.now() - s.since);
     const chips = netChips(s);
