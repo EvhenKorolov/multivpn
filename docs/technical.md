@@ -433,7 +433,7 @@ OpenVPN 2.7 chooses DCO itself if the profile's options allow it. Things that pr
 MultiVPN's fast mode adds to this choice:
 
 1. On the first connection the app remembers the negotiated cipher.
-2. If it is AES-GCM, on the next connection the app offers the server only AES-GCM, so that an old cipher from the profile does not prevent DCO.
+2. If it is AES-GCM, on the next connection the app no longer adds the old `cipher` from the profile to the offered list, so that it does not prevent DCO. A `data-ciphers` list written in the profile is left alone.
 3. Before that it reserves a free driver adapter (`Claim` in [session.rs](../src/session.rs)). Without the reservation, two tunnels started at the same moment would count on the same adapter.
 4. If connecting this way fails, the same session continues in normal mode, with `--disable-dco`.
 
