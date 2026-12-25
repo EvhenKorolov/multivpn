@@ -32,6 +32,17 @@ pub struct Prefs {
     pub taskbar_widget: bool,
     /// right (у часов) или left
     pub taskbar_side: String,
+    /// Панели главного экрана по порядку. Пусто: как задумано.
+    pub panels: Vec<Panel>,
+}
+
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
+pub struct Panel {
+    pub id: String,
+    #[serde(default)]
+    pub collapsed: bool,
+    #[serde(default)]
+    pub hidden: bool,
 }
 
 impl Default for Prefs {
@@ -47,6 +58,7 @@ impl Default for Prefs {
             desktop_on_top: false,
             taskbar_widget: false,
             taskbar_side: "right".into(),
+            panels: vec![],
         }
     }
 }
@@ -106,5 +118,14 @@ impl Settings {
         let tmp = dir.join("settings.json.tmp");
         fs::write(&tmp, serde_json::to_vec_pretty(self)?)?;
         fs::rename(tmp, dir.join("settings.json"))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn changelog_has_this_version() {
+        let first = include_str!("../ui/changelog.js").split("version: \"").nth(1).unwrap_or("");
+        assert!(first.starts_with(concat!(env!("CARGO_PKG_VERSION"), "\"")), "добавьте запись в ui/changelog.js");
     }
 }

@@ -12,6 +12,8 @@
 <script src="model.js" defer></script>
 <script src="app.js" defer></script>
 <script src="access.js" defer></script>
+<script src="panels.js" defer></script>
+<script src="changelog.js" defer></script>
 </head>
 <body>
 <aside id="side">
@@ -23,12 +25,14 @@
   <div class="tools">
     <button id="import" data-tip="Добавить профиль"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Добавить профиль</span></button>
     <button id="off" data-tip="Отключить все"><svg viewBox="0 0 24 24"><path d="M12 4v8M6.6 7.5a8 8 0 1 0 10.8 0"/></svg><span>Отключить все</span></button>
+    <button id="news" data-tip="Что нового"><svg viewBox="0 0 24 24"><path d="M12 3.500l2.400 5.600 6.100.5-4.600 4 1.400 5.900L12 16.300l-5.300 3.200 1.400-5.900-4.600-4 6.100-.5z"/></svg><span>Что нового</span></button>
     <button id="prefs" data-tip="Настройки"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span>Настройки</span></button>
     <button id="fold" data-tip="Развернуть"><svg viewBox="0 0 24 24"><path d="M14 7l-5 5 5 5"/></svg><span>Свернуть</span></button>
   </div>
 </aside>
 <header id="bar" data-tauri-drag-region>
   <span id="count" data-tauri-drag-region></span>
+  <button id="arrange" class="quiet"><svg viewBox="0 0 16 16"><rect x="2" y="2.500" width="5" height="11" rx="1.500"/><rect x="9.500" y="2.500" width="4.500" height="4" rx="1.300"/><rect x="9.500" y="9.500" width="4.500" height="4" rx="1.300"/></svg><span>Настроить панели</span></button>
   <div class="win">
     <button id="min" aria-label="Свернуть окно"><svg viewBox="0 0 12 12"><path d="M1.5 6h9"/></svg></button>
     <button id="max" aria-label="Развернуть окно"><svg viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" rx="1.5"/></svg></button>

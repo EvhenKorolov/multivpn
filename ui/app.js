@@ -1,6 +1,6 @@
 "use strict";
 let conflicts = [], history = {}, home = null;
-let selected = sessionStorage.page || null; // null это обзор, "settings" это настройки
+let selected = sessionStorage.page || null; // null это обзор, "settings" настройки, "news" история выпусков
 /** Подробное состояние для страницы профиля. */
 function story(id) {
   const s = session(id), p = profile(id);
@@ -53,7 +53,11 @@ function drawNav() {
   }
   const up = profiles.filter((p) => connected(p.id)).length, down = profiles.filter((p) => phase(p.id) === "reconnecting").length;
   $("#count").textContent = [up && plural(up, "up"), down && T("{0} восстанавливается", down)].filter(Boolean).join(", ");
+  $("#arrange").hidden = selected !== null;
+  $("#arrange").title = T("Настроить панели");
   $("#prefs").classList.toggle("sel", selected === "settings");
+  $("#news").classList.toggle("sel", selected === "news");
+  $("#news").classList.toggle("fresh", !!prefs.version && localStorage.news !== prefs.version);
   $("#off").disabled = !profiles.some((p) => active(p.id));
 }
 
@@ -182,20 +186,20 @@ function netRow(id) {
   }, T("Скорость"));
   const cells = Object.fromEntries(["Получение", "Отправка", "Задержка", "На связи"].map((k) => [k, el("dd", { class: "num" })]));
   const nets = el("div", { class: "nets" }), ip = el("button", { class: "ip", title: T("Скопировать адрес") }), note = el("p");
-  const facts = el("dl", {}, ...Object.entries(cells).map(([k, dd]) => el("div", {}, el("dt", { textContent: T(k) }), dd)));
-  const foot = el("div", { class: "foot" }, nets, ip), links = linkBar(id);
+  const facts = el("dl", {}, ...Object.entries(cells).map(([k, dd]) => el("div", { title: T(k) }, el("dt", { textContent: T(k) }), dd)));
+  const links = linkBar(id), foot = el("div", { class: "foot" }, nets, ip, links.root);
   let shown = "", copied = 0;
   ip.onclick = async (e) => {
     e.stopPropagation();
     try { await navigator.clipboard.writeText(session(id).ip); copied = Date.now(); draw(); } catch (x) { fail(x); }
   };
   const root = el("div", { class: "route", hue: hue(id), onclick: () => select(id) },
-    el("header", {}, el("i", { class: "key" }), el("b", { textContent: title(id), title: profile(id).name }), spark), facts, foot, note, links.root);
+    el("i", { class: "key" }), el("b", { textContent: title(id), title: profile(id).name }), facts, spark, note, foot);
   function draw() {
     const s = session(id), on = connected(id);
     links.draw();
-    facts.hidden = foot.hidden = !on; note.hidden = on;
-    if (!on) { note.textContent = story(id); return; }
+    facts.hidden = spark.hidden = nets.hidden = !on; note.hidden = on;
+    if (!on) { note.textContent = story(id); ip.hidden = true; return; }
     cells["Получение"].textContent = `↓ ${rate(last(id, "rx"))}`;
     cells["Отправка"].textContent = `↑ ${rate(last(id, "tx"))}`;
     cells["Задержка"].textContent = s.ping == null ? "–" : `${Math.round(s.ping)} ${units.ms}`;
@@ -258,17 +262,19 @@ function overview() {
   const strips = el("div"), events = el("ul", { class: "events" });
   let stripFor = "", stripCanvases = [], rowsFor = "", rows = [];
 
-  $("#page").replaceChildren(notes,
-    el("section", { class: "card hero" }, el("div", { class: "say" }, h1, sub, routes), globe),
-    el("div", { class: "tiles" }, ...Object.values(tiles).map((t) => t.root)),
-    el("div", { class: "cards" },
-      plain(T("Скорость"), T("Получение вверх, отправка вниз"), spans, "span2", speed, speedLegend),
-      plain(T("Задержка сетей"), T("Сейчас и разброс за 5 минут"), null, "", latency),
-      flip({ title: T("Куда уходит трафик"), hint: T("Доли сетей за сутки"), body: day.c, legend: day.leg }, { title: T("Трафик за месяц"), hint: T("Доли сетей за 30 дней"), body: month.c, legend: month.leg }),
-      flip({ title: T("Трафик по дням"), hint: T("По сетям"), body: days }, { title: T("Трафик по часам"), hint: T("Последние сутки"), body: hours }),
-      plain(T("Активность по часам"), T("Неделя, ярче значит больше трафика"), null, "", map)),
-    el("section", { class: "card wide" }, el("header", {}, el("h3", { textContent: T("Стабильность за сутки") }), stabilityKey()), strips),
-    el("section", { class: "card wide" }, el("header", {}, el("h3", { textContent: T("События") })), events));
+  const panels = board({
+    hero: el("section", { class: "card hero" }, el("div", { class: "say" }, h1, sub, routes), globe),
+    tiles: el("div", { class: "tiles" }, ...Object.values(tiles).map((t) => t.root)),
+    speed: plain(T("Скорость"), T("Получение вверх, отправка вниз"), spans, "", speed, speedLegend),
+    latency: plain(T("Задержка сетей"), T("Сейчас и разброс за 5 минут"), null, "", latency),
+    share: flip({ title: T("Куда уходит трафик"), hint: T("Доли сетей за сутки"), body: day.c, legend: day.leg }, { title: T("Трафик за месяц"), hint: T("Доли сетей за 30 дней"), body: month.c, legend: month.leg }),
+    days: flip({ title: T("Трафик по дням"), hint: T("По сетям"), body: days }, { title: T("Трафик по часам"), hint: T("Последние сутки"), body: hours }),
+    heat: plain(T("Активность по часам"), T("Неделя, ярче значит больше трафика"), null, "", map),
+    stability: el("section", { class: "card wide" }, el("header", {}, el("h3", { textContent: T("Стабильность за сутки") }), stabilityKey()), strips),
+    events: el("section", { class: "card wide" }, el("header", {}, el("h3", { textContent: T("События") })), events),
+  });
+  $("#page").replaceChildren(notes, ...panels.nodes);
+  panels.sync();
 
   return {
     draw() {
@@ -313,6 +319,7 @@ function overview() {
       events.replaceChildren(...eventList(ids(), 8));
       for (const c of [speed, latency, day.c, month.c, days, hours, map]) c.paint();
     },
+    sync: panels.sync,
     frame: (now) => globe.paint(now),
   };
 }
@@ -448,14 +455,16 @@ function profilePage(p) {
 const update = { found: JSON.parse(sessionStorage.update ?? "null"), busy: "", percent: null };
 function offer(found) { update.found = found ?? false; sessionStorage.update = JSON.stringify(update.found); page?.sync?.(); }
 
+function savePrefs(change) {
+  prefs = { ...prefs, ...change };
+  const { lang, autostart, version, ...rest } = prefs;
+  call("set_prefs", { prefs: rest }).catch(quiet);
+  page?.sync?.();
+}
+
 function settingsPage() {
   const syncs = [];
-  const save = (change) => {
-    prefs = { ...prefs, ...change };
-    const { lang, autostart, version, ...rest } = prefs;
-    call("set_prefs", { prefs: rest }).catch(quiet);
-    sync();
-  };
+  const save = savePrefs;
   const sync = () => syncs.forEach((f) => f());
   const row = (text, hint, control, shown) => {
     const small = hint ? el("small", { textContent: hint }) : null;
@@ -519,6 +528,7 @@ function settingsPage() {
     group(T("Основные"),
       row(T("Язык"), null, choice("language", [["system", T("Как в системе")], ["uk", T("Українська")], ["ru", T("Русский")], ["en", "English"]])),
       row(T("Тема"), null, choice("theme", [["system", T("Как в системе")], ["dark", T("Тёмная")], ["light", T("Светлая")]]))),
+    panelGroup(syncs),
     group(T("Запуск"),
       row(T("Запускать вместе с Windows"), T("MultiVPN откроется после входа в систему"), flag("autostart", async (on) => {
         await call("set_autostart", { on }).catch(quiet);
@@ -636,9 +646,9 @@ ask.oncancel = (e) => { e.preventDefault(); cancel(); };
 
 /* ---------- Обновление ---------- */
 
-function build() { page = selected === "settings" ? settingsPage() : selected ? profilePage(profile(selected)) : overview(); }
+function build() { page = selected === "settings" ? settingsPage() : selected === "news" ? newsPage() : selected ? profilePage(profile(selected)) : overview(); }
 function draw() { drawNav(); page?.draw(); drawPrompt(); }
-function select(id) { selected = id; sessionStorage.page = id ?? ""; $("#tip").hidden = true; build(); draw(); $("main").scrollTop = 0; }
+function select(id) { selected = id; rail(); sessionStorage.page = id ?? ""; $("#tip").hidden = true; build(); draw(); $("main").scrollTop = 0; }
 
 let pending = false, again = false;
 async function refresh() {
@@ -661,7 +671,7 @@ async function reload() {
   const next = JSON.stringify(profiles);
   if (next === signature) return;
   signature = next;
-  if (selected && selected !== "settings" && !profile(selected)) selected = null;
+  if (selected && !["settings", "news"].includes(selected) && !profile(selected)) selected = null;
   const open = page?.details?.open;
   buildNav();
   build();
@@ -697,8 +707,6 @@ $("#recheck").onclick = checkEngine;
 $("#min").onclick = () => win.minimize();
 $("#max").onclick = () => win.toggleMaximize();
 $("#close").onclick = () => win.close();
-$("#fold").onclick = () => { localStorage.rail = document.body.classList.toggle("rail") ? 1 : ""; };
-if (localStorage.rail) document.body.classList.add("rail");
 window.addEventListener("focus", () => { reload().catch(quiet); checkEngine(); });
 window.addEventListener("resize", () => page?.draw());
 matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { readInk(); draw(); });

@@ -4,13 +4,16 @@ Keep several OpenVPN connections up at the same time on Windows. Each network's 
 
 [Русская версия](README.ru.md)
 
-![Overview](docs/overview.png)
+| Dark theme | Light theme |
+| --- | --- |
+| ![Dark theme](docs/overview-dark.png) | ![Light theme](docs/overview-light.png) |
 
 ## Features
 
 - Finds the profiles you already have in OpenVPN Connect and OpenVPN Community. You can also add `.ovpn` files, paste a profile as text or fill in the server details by hand, and remove any profile from the list.
 - Any number of tunnels at once, with a warning when two of them lead to the same network.
 - Reconnects on its own after an internet outage, a network change, sleep or an OpenVPN crash.
+- A main screen you can arrange: move, collapse and hide panels. It fits small windows too.
 - Live speed by network, latency comparison, weekly activity map, traffic and stability charts, and a history of drops with their reasons.
 - A taskbar widget and a desktop widget with live speed and connection switches.
 - Fast mode: when the server supports it, encryption runs in the OpenVPN kernel driver (DCO). Connecting takes about a second instead of several.
@@ -19,10 +22,19 @@ Keep several OpenVPN connections up at the same time on Windows. Each network's 
 - Global hotkeys for every network.
 - Settings can be saved to a file and restored on another computer, with or without profiles. Passwords are never written to it.
 - The taskbar widget shrinks when the taskbar gets crowded and never covers app icons.
-- Starts with Windows, updates itself from GitHub Releases.
+- Starts with Windows, updates itself from GitHub Releases and shows what changed in each release.
 - English, Ukrainian, Russian. Dark and light themes.
 
-<img src="docs/widget.png" width="320" alt="Connection list widget">
+### Arranging the main screen
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/panels-light.png">
+  <img src="docs/panels-dark.png" alt="Panels can be moved, collapsed and hidden">
+</picture>
+
+### Small window and desktop widget
+
+<img src="docs/compact-dark.png" width="250" alt="Small window"> <img src="docs/compact-light.png" width="250" alt="Small window"> <img src="docs/widget-dark.png" width="190" alt="Desktop widget"> <img src="docs/widget-light.png" width="190" alt="Desktop widget">
 
 ## Install
 

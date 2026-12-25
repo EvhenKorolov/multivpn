@@ -375,6 +375,7 @@ fn open_link(what: &str) {
     match what {
         "openvpn" => shell_open("https://openvpn.net/community-downloads/"),
         "github" => shell_open(env!("CARGO_PKG_REPOSITORY")),
+        "releases" => shell_open(concat!(env!("CARGO_PKG_REPOSITORY"), "/releases")),
         "data" => shell_open(&data_dir().to_string_lossy()),
         _ => {}
     }
