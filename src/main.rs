@@ -181,10 +181,22 @@ fn set_options(app: State<App>, id: String, options: ProfileOptions) -> Result<(
     s.save().map_err(|e| format!("Не удалось сохранить настройки: {e}"))
 }
 
+/// Окно выбора файла поверх главного. В своём потоке: ему нужен однопоточный COM, а общие потоки
+/// команд бывают уже заняты многопоточным (сети, обои), и тогда окно молча не открывается.
+fn ask_file<T: Send>(
+    window: &tauri::WebviewWindow,
+    name: &str,
+    kinds: &[&str],
+    ask: impl FnOnce(rfd::FileDialog) -> Option<T> + Send,
+) -> Option<T> {
+    let dialog = rfd::FileDialog::new().add_filter(name, kinds).set_parent(window);
+    std::thread::scope(|t| t.spawn(move || ask(dialog)).join().ok().flatten())
+}
+
 // async: диалог ждёт пользователя и не должен занимать главный поток.
 #[tauri::command(async)]
-fn import_profiles(app: State<App>) -> Result<(), String> {
-    let Some(files) = rfd::FileDialog::new().add_filter(app.texts().profile_files, &["ovpn", "conf"]).pick_files()
+fn import_profiles(window: tauri::WebviewWindow, app: State<App>) -> Result<(), String> {
+    let Some(files) = ask_file(&window, app.texts().profile_files, &["ovpn", "conf"], |d| d.pick_files())
     else {
         return Ok(());
     };
@@ -285,8 +297,8 @@ struct Exported {
 }
 
 #[tauri::command(async)]
-fn export_settings(app: State<App>, with_profiles: bool) -> Result<Option<Exported>, String> {
-    let Some(path) = rfd::FileDialog::new().add_filter("MultiVPN", &["json"]).set_file_name("MultiVPN.json").save_file()
+fn export_settings(window: tauri::WebviewWindow, app: State<App>, with_profiles: bool) -> Result<Option<Exported>, String> {
+    let Some(path) = ask_file(&window, "MultiVPN", &["json"], |d| d.set_file_name("MultiVPN.json").save_file())
     else {
         return Ok(None);
     };
@@ -321,8 +333,8 @@ struct Imported {
 }
 
 #[tauri::command(async)]
-fn import_settings(handle: AppHandle, app: State<App>) -> Result<Option<Imported>, String> {
-    let Some(path) = rfd::FileDialog::new().add_filter("MultiVPN", &["json"]).pick_file() else { return Ok(None) };
+fn import_settings(window: tauri::WebviewWindow, handle: AppHandle, app: State<App>) -> Result<Option<Imported>, String> {
+    let Some(path) = ask_file(&window, "MultiVPN", &["json"], |d| d.pick_file()) else { return Ok(None) };
     read_settings(&handle, &app, &path).map(Some)
 }
 
