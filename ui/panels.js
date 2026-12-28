@@ -144,8 +144,8 @@ function panelGroup(syncs) {
   const go = el("button", { textContent: T("Настроить") }), reset = el("button", { class: "quiet", textContent: T("Вернуть как было") });
   go.onclick = () => arrange(true);
   reset.onclick = () => savePrefs({ panels: [] });
-  return el("section", { class: "card wide opts" }, el("h3", { textContent: T("Главный экран") }), picks,
-    el("div", {}, el("span", {}, T("Порядок панелей"), el("small", { textContent: T("Перестановка и сворачивание прямо на главном экране") })), el("span", { class: "pair" }, reset, go)));
+  return optBox(el("div", { class: "opt wide" }, el("b", { textContent: T("Главный экран") }), picks),
+    opt(T("Порядок панелей"), T("Перестановка и сворачивание прямо на главном экране"), el("span", { class: "pair" }, reset, go)));
 }
 
 /* ---------- Боковая панель в узком окне ---------- */

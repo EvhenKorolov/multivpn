@@ -468,102 +468,8 @@ function savePrefs(change) {
   prefs = { ...prefs, ...change };
   const { lang, autostart, version, ...rest } = prefs;
   call("set_prefs", { prefs: rest }).catch(quiet);
+  if ("glass" in change) { dress(); draw(); }
   page?.sync?.();
-}
-
-function settingsPage() {
-  const syncs = [];
-  const save = savePrefs;
-  const sync = () => syncs.forEach((f) => f());
-  const row = (text, hint, control, shown) => {
-    const small = hint ? el("small", { textContent: hint }) : null;
-    const e = el(control.type === "checkbox" ? "label" : "div", {}, el("span", {}, text, small), control);
-    if (shown) syncs.push(() => (e.hidden = !shown()));
-    return e;
-  };
-  const flag = (key, set = (v) => save({ [key]: v })) => {
-    const box = el("input", { type: "checkbox", className: "switch" });
-    box.onchange = () => set(box.checked);
-    syncs.push(() => (box.checked = prefs[key]));
-    return box;
-  };
-  const choice = (key, items) => {
-    const box = el("div", { class: "seg", role: "radiogroup" }, ...items.map(([value, text]) => {
-      const b = el("button", { textContent: text, role: "radio" });
-      b.onclick = () => save({ [key]: value });
-      syncs.push(() => (b.ariaChecked = String(prefs[key] === value)));
-      return b;
-    }));
-    return box;
-  };
-  const button = (text, run) => { const b = el("button", { textContent: text }); b.onclick = () => run(b); return b; };
-  const group = (name, ...rows) => el("section", { class: "card wide opts" }, el("h3", { textContent: name }), ...rows);
-
-  const pin = button(T("Закрепить"), async () => {
-    const done = await call("pin_taskbar").catch(() => false);
-    if (done) await pinned(); else toasts.add({ kind: "good", hue: 0, title: T("Значок на панели задач"), text: T("Щёлкните правой кнопкой по значку MultiVPN на панели задач и выберите «Закрепить на панели задач».") });
-  });
-  const pinned = async () => { if (await invoke("is_pinned")) { pin.textContent = T("Закреплён"); pin.disabled = true; } };
-  pinned();
-
-  const state = el("small"), go = button("", async () => {
-    if (update.busy) return;
-    const install = !!update.found;
-    update.busy = install ? "install" : "check"; update.percent = null; sync();
-    try { if (install) await call("install_update"); else offer(await call("check_update")); } catch { /* показано уведомлением */ }
-    update.busy = ""; sync();
-  });
-  syncs.push(() => {
-    const f = update.found;
-    state.textContent = update.busy === "check" ? T("Проверяю")
-      : update.busy === "install" ? (update.percent == null ? T("Скачиваю") : T("Скачиваю, {0}%", update.percent))
-      : f ? `${T("Доступна версия {0}", f.version)}. ${T("Подключения прервутся на время установки и вернутся сами")}` : f === false ? T("Установлена последняя версия") : "";
-    go.textContent = T(f ? "Установить" : "Проверить"); go.disabled = !!update.busy; go.className = f ? "primary" : "";
-  });
-
-  const hiddenGroup = group(T("Удалённые профили"));
-  invoke("hidden_profiles").then((list) => {
-    hiddenGroup.hidden = !list.length;
-    hiddenGroup.append(...list.map((p) => row(split(p)[0], `${T(SOURCES[p.source])}, ${p.remotes[0]}`, button(T("Вернуть"), async (b) => {
-      await call("restore_profile", { id: p.id }).catch(quiet);
-      b.parentElement.remove();
-      hiddenGroup.hidden = !hiddenGroup.querySelector("button");
-      await reload();
-    }))));
-  });
-  hiddenGroup.hidden = true;
-
-  $("#page").replaceChildren(el("h1", { class: "head", textContent: T("Настройки") }),
-    group(T("Основные"),
-      row(T("Язык"), null, choice("language", [["system", T("Как в системе")], ["uk", T("Українська")], ["ru", T("Русский")], ["en", "English"]])),
-      row(T("Тема"), null, choice("theme", [["system", T("Как в системе")], ["dark", T("Тёмная")], ["light", T("Светлая")]]))),
-    panelGroup(syncs),
-    group(T("Запуск"),
-      row(T("Запускать вместе с Windows"), T("MultiVPN откроется после входа в систему"), flag("autostart", async (on) => {
-        await call("set_autostart", { on }).catch(quiet);
-        prefs.autostart = (await invoke("get_prefs")).autostart; sync();
-      })),
-      row(T("Запускаться свёрнутым"), T("При автозапуске останется только значок возле часов"), flag("start_hidden"), () => prefs.autostart),
-      row(T("Закрывать в трей"), T("Крестик прячет окно, выход через значок возле часов. С включёнными туннелями или виджетами так происходит всегда."), flag("close_to_tray")),
-      row(T("Значок на панели задач"), T("Точка на значке показывает состояние: зелёная на связи, жёлтая восстанавливается"), pin)),
-    group(T("Подключение"),
-      row(T("Проверка скорости"), T("Измерит линию и подскажет, что замедляет VPN"), button(T("Открыть"), () => select("check"))),
-      row(T("Быстрый режим"), T("Шифрует драйвер OpenVPN в ядре Windows. Работает со второго подключения, если сервер подходит. Изменение действует при следующем подключении"), flag("fast"))),
-    group(T("Виджеты"),
-      row(T("Виджет на панели задач"), T("Скорость и состояние сетей. Щелчок открывает список подключений"), flag("taskbar_widget")),
-      row(T("Место на панели задач"), null, choice("taskbar_side", [["left", T("Слева")], ["right", T("У часов")]]), () => prefs.taskbar_widget),
-      row(T("Виджет на рабочем столе"), T("Список сетей с выключателями и график. Перетаскивается за заголовок"), flag("desktop_widget")),
-      row(T("Поверх всех окон"), T("Иначе виджет лежит под окнами, на обоях"), flag("desktop_on_top"), () => prefs.desktop_widget)),
-    ruleGroup(), keyGroup(), moveGroup(),
-    hiddenGroup,
-    group(T("Обновления"),
-      row(T("Обновлять автоматически"), T("Проверка каждые 6 часов. Установка сама пройдёт, когда окно спрятано и нет подключений"), flag("auto_update")),
-      el("div", {}, el("span", {}, T("Версия {0}", prefs.version), state), go)),
-    group(T("О программе"),
-      row(T("Исходный код"), "github.com/EvhenKorolov/multivpn", button(T("Открыть"), () => invoke("open_link", { what: "github" }))),
-      row(T("Папка с данными"), T("Настройки, история и журналы"), button(T("Открыть"), () => invoke("open_link", { what: "data" })))));
-  sync();
-  return { draw() {}, frame() {}, sync };
 }
 
 /* ---------- Добавление и удаление профилей ---------- */
@@ -719,7 +625,6 @@ $("#max").onclick = () => win.toggleMaximize();
 $("#close").onclick = () => win.close();
 window.addEventListener("focus", () => { reload().catch(quiet); checkEngine(); });
 window.addEventListener("resize", () => page?.draw());
-matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { readInk(); draw(); });
 
 let ticks = 0;
 setInterval(async () => {
@@ -736,17 +641,17 @@ requestAnimationFrame(function loop(now) {
   page?.frame(now);
 });
 
-window.onprefs = () => page?.sync?.();
+window.onprefs = () => { dress(); page?.sync?.(); };
 listen("open-profile", ({ payload }) => select(payload));
 listen("update", ({ payload }) => {
   offer(payload);
-  toasts.add({ kind: "good", hue: 0, title: T("Доступна версия {0}", payload.version), text: T("Нажмите, чтобы открыть настройки"), action: () => select("settings") });
+  toasts.add({ kind: "good", hue: 0, title: T("Доступна версия {0}", payload.version), text: T("Нажмите, чтобы открыть настройки"), action: () => openSettings("about") });
 });
 listen("update-progress", ({ payload }) => { update.percent = payload; page?.sync?.(); });
 
 (async () => {
   await loadPrefs();
-  readInk();
+  dress();
   checkEngine();
   home = await invoke("home_country");
   await Promise.all([loadHistory(), pullLive()]);

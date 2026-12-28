@@ -20,6 +20,8 @@ pub struct Prefs {
     pub language: String,
     /// system, dark, light
     pub theme: String,
+    /// Полупрозрачные панели поверх размытых обоев.
+    pub glass: bool,
     /// При автозапуске не показывать окно.
     pub start_hidden: bool,
     /// Крестик всегда прячет окно в трей.
@@ -50,6 +52,7 @@ impl Default for Prefs {
         Prefs {
             language: "system".into(),
             theme: "system".into(),
+            glass: false,
             start_hidden: true,
             close_to_tray: false,
             auto_update: true,

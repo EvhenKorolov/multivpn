@@ -5,6 +5,7 @@ mod hotkeys;
 mod i18n;
 mod rules;
 mod updates;
+mod wallpaper;
 mod widgets;
 
 use multivpn_core::{
@@ -424,6 +425,28 @@ fn apply_prefs(app: &AppHandle) {
     update_tray(app);
 }
 
+/// Рамка окна: у стекла спокойная, без него цвет выбирает Windows.
+#[tauri::command]
+fn frame(window: tauri::WebviewWindow, glass: bool, dark: bool) {
+    use windows::core::w;
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_BORDER_COLOR, DWMWA_COLOR_DEFAULT};
+    use windows::Win32::UI::WindowsAndMessaging::*;
+    let color = match (glass, dark) { (false, _) => DWMWA_COLOR_DEFAULT, (_, true) => 0x0046_3f3a, _ => 0x00cd_c6c0 };
+    let Ok(h) = window.hwnd() else { return };
+    let main = HWND(h.0 as _);
+    unsafe {
+        let _ = DwmSetWindowAttribute(main, DWMWA_BORDER_COLOR, &color as *const _ as _, 4);
+        // Полоска Tauri, за которую тянут верхний край окна, ничего не рисует. С этим стилем
+        // она не вырезает кусок страницы, иначе там виден голый фон окна.
+        if let Ok(edge) = FindWindowExW(Some(main), None, w!("TAURI_DRAG_RESIZE_BORDERS"), None) {
+            let style = GetWindowLongW(edge, GWL_EXSTYLE);
+            SetWindowLongW(edge, GWL_EXSTYLE, style | WS_EX_TRANSPARENT.0 as i32);
+            let _ = SetWindowPos(edge, None, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+        }
+    }
+}
+
 #[tauri::command]
 fn set_autostart(on: bool) -> Result<(), String> {
     system::set_autostart(on).map_err(|e| format!("Не удалось изменить автозапуск: {e}"))
@@ -614,6 +637,8 @@ fn main() {
             _ => {}
         })
         .invoke_handler(tauri::generate_handler![
+            frame,
+            wallpaper::wallpaper,
             list_profiles,
             engine_error,
             snapshot,

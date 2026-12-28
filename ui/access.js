@@ -111,17 +111,16 @@ function linkGroup(id) {
 /* ---------- Правила по сети ---------- */
 
 function ruleGroup() {
-  const root = el("section", { class: "card wide opts" });
+  const root = el("div", { class: "boxes" });
   async function show() {
     const { rules, now } = await invoke("rules");
     const names = [...new Set([...now, ...Object.keys(rules)])];
-    root.replaceChildren(el("h3", { textContent: T("Правила по сети") }),
-      el("p", { class: "dim", textContent: T(names.length ? "Срабатывают, когда компьютер подключается к этой сети Wi‑Fi или кабелем, и при запуске программы. Потом всё можно переключить вручную." : "Подключитесь к Wi‑Fi или кабелем, и здесь появится эта сеть.") }),
+    root.replaceChildren(...(names.length ? [] : [optBox(opt(T("Пока нет сетей"), T("Подключитесь к Wi‑Fi или кабелем, и здесь появится эта сеть.")))]),
       ...names.map((net) => {
         const rule = rules[net] ?? {};
         const forget = rules[net] && !now.includes(net) ? el("button", { class: "quiet", textContent: T("Удалить") }) : null;
         if (forget) forget.onclick = () => call("set_rule", { network: net, rule: {} }).then(show, quiet);
-        return el("div", { class: "rule" }, el("header", {}, el("b", { textContent: net }), now.includes(net) ? el("small", { textContent: T("вы сейчас здесь") }) : null, forget),
+        return optBox(el("header", { class: "grow" }, el("b", { textContent: net }), now.includes(net) ? el("small", { textContent: T("вы сейчас здесь") }) : null, forget),
           ...profiles.map((p) => {
             const seg = el("div", { class: "seg", role: "radiogroup", ariaLabel: title(p.id) }, ...[[undefined, "Не менять"], [true, "Подключать"], [false, "Отключать"]].map(([v, text]) => {
               const b = el("button", { textContent: T(text), role: "radio", ariaChecked: String(rule[p.id] === v) });
@@ -132,9 +131,10 @@ function ruleGroup() {
               };
               return b;
             }));
-            return el("div", { class: "line", hue: hue(p.id) }, el("i", { class: "key" }), el("span", { textContent: title(p.id) }), seg);
+            return el("div", { class: "opt", hue: hue(p.id) }, el("i", { class: "key" }), el("span", {}, el("b", { textContent: title(p.id) })), seg);
           }));
       }));
+    page?.sync?.();
   }
   show().catch(fail);
   return root;
@@ -151,7 +151,7 @@ const KEY_NAMES = { Super: "Win", ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "
 const keyText = (k) => k.split("+").map((x) => KEY_NAMES[x] ?? x.replace(/^(Key|Digit)(?=.$)/, "")).join(" + ");
 
 function keyGroup() {
-  const root = el("section", { class: "card wide opts" });
+  const root = optBox();
   async function show() {
     const keys = await invoke("hotkeys");
     const row = (id, name) => {
@@ -169,11 +169,10 @@ function keyGroup() {
         set.classList.remove("wait");
         send([e.ctrlKey && "Ctrl", e.altKey && "Alt", e.shiftKey && "Shift", e.metaKey && "Super", e.code].filter(Boolean).join("+"));
       };
-      return el("div", {}, el("span", { textContent: name }), el("span", { class: "pair" }, clear, set));
+      return opt(name, null, el("span", { class: "pair" }, clear, set));
     };
-    root.replaceChildren(el("h3", { textContent: T("Горячие клавиши") }),
-      el("p", { class: "dim", textContent: T("Работают в любой программе, даже когда MultiVPN спрятан. Повторное нажатие отключает сеть.") }),
-      row("window", T("Показать MultiVPN")), ...profiles.map((p) => row(p.id, title(p.id))));
+    root.replaceChildren(row("window", T("Показать MultiVPN")), ...profiles.map((p) => row(p.id, title(p.id))));
+    page?.sync?.();
   }
   show().catch(fail);
   return root;
@@ -200,7 +199,7 @@ function moveGroup() {
     good(T("Настройки восстановлены"), T("Профилей найдено: {0}, добавлено: {1}", r.matched, r.added));
     if (r.missing.length) toasts.add({ title: T("Этих профилей здесь нет"), text: r.missing.join(", ") });
   };
-  return el("section", { class: "card wide opts" }, el("h3", { textContent: T("Перенос на другой компьютер") }),
-    el("label", {}, el("span", {}, T("Вместе с профилями"), el("small", { textContent: T("Иначе в файле только настройки, ярлыки, правила и клавиши. Паролей в нём нет в любом случае") }), note), keys),
-    el("div", {}, el("span", { textContent: T("Файл настроек") }), el("span", { class: "pair" }, back, out)));
+  const whole = opt(T("Вместе с профилями"), T("Иначе в файле только настройки, ярлыки, правила и клавиши. Паролей в нём нет в любом случае"), keys);
+  $("span", whole).append(note);
+  return optBox(whole, opt(T("Файл настроек"), null, el("span", { class: "pair" }, back, out)));
 }

@@ -1,6 +1,6 @@
 [package]
 name = "multivpn"
-version = "0.5.2"
+version = "0.6.0"
 authors = ["Evhen Korolov"]
 license = "MIT"
 repository = "https://github.com/EvhenKorolov/multivpn"
@@ -30,15 +30,21 @@ serde_json = "1"
 reqwest = { version = "0.13", default-features = false, features = ["blocking", "rustls-no-provider", "system-proxy"] }
 rustls = { version = "0.23", default-features = false, features = ["ring"] }
 rfd = "0.15"
+# Обои для стеклянного оформления. Обе библиотеки и так нужны Tauri.
+png = "0.18"
+base64 = "0.23"
 winreg = "0.55"
 windows = { version = "0.62", features = [
   "Foundation",
   "UI_Shell",
   "Win32_Foundation",
+  "Win32_Graphics_Dwm",
+  "Win32_Graphics_Imaging",
   "Win32_Networking_NetworkListManager",
   "Win32_System_Com",
   "Win32_System_Variant",
   "Win32_UI_Accessibility",
+  "Win32_UI_WindowsAndMessaging",
 ] }
 
 [dependencies.windows-sys]

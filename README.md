@@ -24,7 +24,7 @@ Keep several OpenVPN connections up at the same time on Windows. Each network's 
 - Settings can be saved to a file and restored on another computer, with or without profiles. Passwords are never written to it.
 - The taskbar widget shrinks when the taskbar gets crowded and never covers app icons.
 - Starts with Windows, updates itself from GitHub Releases and shows what changed in each release.
-- English, Ukrainian, Russian. Dark and light themes.
+- English, Ukrainian, Russian. Dark and light themes, with an optional glass look.
 
 ### Arranging the main screen
 

@@ -20,6 +20,8 @@ const ink = {};
 function readInk() {
   const css = getComputedStyle(document.documentElement);
   for (const k of ["text", "dim", "line", "empty", "card", "good", "warn", "bad"]) ink[k] = css.getPropertyValue(`--${k}`).trim();
+  // У стекла карточка прозрачная, а подложка под подписью должна закрывать линии.
+  ink.card = css.getPropertyValue("--solid").trim() || ink.card;
   ink.hues = [0, 1, 2, 3, 4, 5].map((i) => css.getPropertyValue(`--h${i}`).trim());
 }
 const FONT = '12px "Segoe UI Variable Text", "Segoe UI", sans-serif';

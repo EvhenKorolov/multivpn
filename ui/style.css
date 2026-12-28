@@ -3,18 +3,22 @@
   --bg: #101315; --side: #15191c; --card: #171c20; --raise: #20272c; --line: #283036; --empty: #2c353b;
   --text: #eceff1; --dim: #98a4ac; --good: #0aac23; --warn: #d28e05; --bad: #eb6263; --badtext: #ff9490; --field: #101315;
   --h0: #338ced; --h1: #e76624; --h2: #00a888; --h3: #d28e05; --h4: #e24d8b; --h5: #0aac23;
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%2398a4ac' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.500-3.500'/%3E%3C/svg%3E");
 }
 @media (prefers-color-scheme: light) {
   :root {
     --bg: #eff2f3; --side: #e6eaec; --card: #fff; --raise: #f3f5f6; --line: #d6dde1; --empty: #dde3e6;
     --text: #171d20; --dim: #566268; --good: #008a17; --warn: #b87c00; --bad: #d63334; --badtext: #b3201f; --field: #fff;
     --h0: #257de0; --h1: #f47230; --h2: #00b894; --h3: #f2a600; --h4: #ee7fac; --h5: #008a17;
+    --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23566268' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.500-3.500'/%3E%3C/svg%3E");
   }
 }
 [data-hue="0"] { --hue: var(--h0) } [data-hue="1"] { --hue: var(--h1) } [data-hue="2"] { --hue: var(--h2) }
 [data-hue="3"] { --hue: var(--h3) } [data-hue="4"] { --hue: var(--h4) } [data-hue="5"] { --hue: var(--h5) }
 
-* { box-sizing: border-box; margin: 0; scrollbar-width: thin; scrollbar-color: var(--line) transparent }
+* { box-sizing: border-box; margin: 0 }
+::-webkit-scrollbar { width: 10px; height: 10px } ::-webkit-scrollbar-corner { background: none }
+::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 5px; background: color-mix(in srgb, var(--dim) 45%, transparent) padding-box } ::-webkit-scrollbar-thumb:hover { background-color: var(--dim) }
 [hidden] { display: none !important }
 html, body { height: 100% }
 body {
@@ -65,7 +69,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .win { display: flex; height: 100% } .win button { width: 46px; height: 40px; border: 0; border-radius: 0; background: none; padding: 0; display: grid; place-items: center; color: var(--dim) }
 .win svg { width: 12px; stroke-width: 1.2 } .win button:hover { background: var(--raise); color: var(--text) } #close:hover { background: #c42b1c; color: #fff }
 
-main { overflow: hidden auto; padding: 4px 28px 28px; min-width: 0 }
+main { overflow: hidden auto; scrollbar-gutter: stable; padding: 4px 18px 28px 28px; min-width: 0 }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px }
 @container page (max-width: 760px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)) } .cards > .wide1 { grid-column: 1 / 3 } }
@@ -132,7 +136,7 @@ h3 > .turn { display: inline-grid; width: 20px; height: 20px; margin: -2px 0 -2p
 .editing .pbar { cursor: grab; touch-action: none } .editing .pbar > .grip { display: grid } .editing .panel:not(.folded) > .pbar { border-radius: 16px 16px 0 0; border-bottom: 0 } .editing .panel > :not(.pbar) { opacity: .55; pointer-events: none } .editing .panel > .card, .editing .flip .card { border-top-left-radius: 0; border-top-right-radius: 0 } .editing .tiles { border: 1px solid var(--line); border-radius: 0 0 16px 16px; padding: 12px }
 .moving { z-index: 2; outline: 2px solid var(--h0); outline-offset: 2px; border-radius: 16px } .moving .pbar { cursor: grabbing }
 .arrange { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 12px 10px 18px; margin-bottom: 14px; border-color: color-mix(in srgb, var(--h0) 55%, var(--line)) } .arrange p { color: var(--dim); font-size: 13px } .chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 } .none { padding: 60px 0; text-align: center }
-.opts > .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 2px 32px } .picks label { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0 }
+.picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 2px 32px } .picks label { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0 }
 .hero.flat { grid-template-columns: minmax(0, 1fr); min-height: 0 } .hero.flat #globe { display: none } .hero.flat .say { padding-right: 26px }
 
 /* Быстрый доступ */
@@ -140,8 +144,25 @@ h3 > .turn { display: inline-grid; width: 20px; height: 20px; margin: -2px 0 -2p
 .link i { width: 8px; height: 8px; border-radius: 50%; background: var(--empty); flex: none } .link[data-state=on] i { background: var(--good) } .link[data-state=bad] i { background: var(--bad); border-radius: 2px } .link[data-state=busy] i { background: var(--warn); animation: pulse .8s infinite alternate }
 .link.more { background: none; border-style: dashed; color: var(--dim) } .many .more { display: none } .kind { display: grid; flex: none } .kind svg { width: 15px; stroke-width: 1.4; color: var(--dim) }
 .named { display: flex; align-items: center; gap: 12px; min-width: 0; overflow-wrap: anywhere } .pair { display: flex; gap: 8px; flex: none } .wait { border-color: var(--h0) }
-.opts > p { display: block; padding: 2px 0 12px; font-size: 12.5px } .opts .warn { color: var(--badtext) }
-.opts > .rule { display: block } .rule header { display: flex; align-items: baseline; gap: 10px; min-height: 30px } .rule header small { color: var(--good) } .rule header button { margin-left: auto } .line { display: flex; align-items: center; gap: 8px; padding: 4px 0 } .line .key { margin: 0; flex: none } .line > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+
+/* Настройки: оформление общее с MultiRDP */
+.setup { display: grid; grid-template: "name about" auto "nav pane" auto / 224px minmax(0, 1fr); align-items: start; gap: 14px 22px; max-width: 1006px; padding-top: 14px }
+.setup h1 { grid-area: name } .setup nav { grid-area: nav } .pane { grid-area: pane } .headline { grid-area: about; min-height: 67px } .setup h1, .headline { align-self: first baseline } .headline p { margin-top: 4px; max-width: 78ch }
+.setup nav { position: sticky; top: 14px; display: grid; gap: 2px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px }
+.find { width: 100%; height: 36px; margin-bottom: 6px; font: inherit; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: 9px; padding: 0 11px; user-select: text } .find::placeholder { color: color-mix(in srgb, var(--dim) 70%, transparent) }
+.setup .cap { color: var(--dim); font-size: 12.5px; padding: 12px 10px 4px }
+.setup nav button { display: flex; align-items: center; gap: 11px; min-height: 38px; padding: 6px 10px; border: 0; background: none; color: var(--dim); font-weight: 500; text-align: left } .setup nav button:hover { background: var(--raise); color: var(--text) } .setup nav button > span { min-width: 0; white-space: normal; line-height: 1.25 } .pic { flex: none; display: grid } .pic svg { width: 18px }
+.setup nav [aria-current=true] { background: var(--raise); color: var(--text); font-weight: 600 } .setup nav [aria-current=true] svg { color: var(--h0) } .setup nav small { display: block; font-size: 11.5px; font-weight: 400; color: var(--good) } .setup nav small:empty { display: none }
+.pane { display: grid; gap: 28px } .pane section, .boxes { display: grid; gap: 14px; min-width: 0 } .solo > section > h2 { display: none }
+.setup .box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 0 18px; overflow: hidden; min-width: 0 } .setup .box > :not([hidden]) ~ :not([hidden]) { border-top: 1px solid var(--line) }
+.opt { display: flex; align-items: center; gap: 24px; min-height: 62px; padding: 10px 0 } label.opt { cursor: pointer } .opt > span:not(.pair) { flex: 1; min-width: 0; overflow-wrap: anywhere } .opt b { display: block; font-weight: 500 } .opt small { display: block; margin-top: 1px; color: var(--dim); font-size: 12.5px } .opt small.warn { color: var(--badtext) } .opt > .key { margin: 0 -12px 0 0 }
+.opt.wide { display: block; margin: 0; padding: 14px 0 } .opt.wide > b { margin-bottom: 10px }
+.grow { display: flex; align-items: center; gap: 10px; min-height: 50px; margin: 0 -18px; padding: 8px 18px; background: var(--raise) } .grow b { font-weight: 600; overflow-wrap: anywhere } .grow small { color: var(--good) } .grow button { margin-left: auto } .grow button:hover { background: var(--line) }
+.themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px } .themes button { padding: 8px 8px 10px; border-radius: 12px; background: none; font-weight: 500; color: var(--dim) } .themes button:hover { background: var(--raise) } .themes [aria-checked=true] { color: var(--text); border-color: var(--h0); box-shadow: 0 0 0 1px var(--h0) }
+.mini { display: block; height: 74px; border-radius: 7px; margin-bottom: 9px; border: 1px solid var(--line); --a: #15191c; --b: #101315; --c: #2c353b; background: linear-gradient(var(--c), var(--c)) 85% 24% / 52% 14% no-repeat, linear-gradient(var(--c), var(--c)) 85% 68% / 52% 36% no-repeat, linear-gradient(90deg, var(--a) 28%, var(--b) 28%) }
+.mini.light { --a: #dde3e6; --b: #f7f9fa; --c: #cbd4d9 } .mini.system { background: linear-gradient(115deg, #f7f9fa 50%, #15191c 50%) }
+@container page (max-width: 760px) { .setup { grid-template: "name" "nav" "about" "pane" / minmax(0, 1fr) } .headline { min-height: 0 } .setup nav { position: static; display: flex; flex-wrap: wrap } .find { flex: 1 0 100% } .setup .cap, .setup nav small { display: none } .setup nav button { padding: 6px 12px 6px 9px; min-height: 34px } }
+@container page (max-width: 560px) { .opt:not(label, .wide) { flex-wrap: wrap; gap: 8px 14px } .opt:not(label, .wide) > span:not(.pair) { flex: 1 1 200px } .opt > .key { margin-right: -5px } }
 
 /* Профиль */
 .top { display: grid; grid-template-columns: 172px 1fr auto; gap: 26px; align-items: center; padding: 20px 24px } .top canvas { width: 172px; height: 172px }
@@ -169,7 +190,7 @@ dialog .sub { color: var(--dim); margin: 2px 0 14px; overflow-wrap: anywhere } .
 dialog label { display: block; color: var(--dim); font-size: 13px; margin-bottom: 12px }
 dialog input:not([type=checkbox]) { display: block; width: 100%; margin-top: 4px; font: inherit; font-size: 15px; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; user-select: text }
 dialog textarea { display: block; width: 100%; margin-top: 4px; resize: vertical; font: 12px/1.5 "Cascadia Mono", Consolas, monospace; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; user-select: text }
-dialog select { display: block; width: 100%; margin-top: 4px; height: 41px; font: inherit; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: 9px; padding: 0 8px }
+dialog select { display: block; width: 100%; margin-top: 4px; height: 41px; font: inherit; color: var(--text); background: var(--field) var(--chev) no-repeat right 12px center / 12px; appearance: none; border: 1px solid var(--line); border-radius: 9px; padding: 0 30px 0 11px; text-overflow: ellipsis }
 #add { width: 600px; max-height: calc(100vh - 32px); overflow-y: auto } #add .seg { width: max-content; margin: 14px 0 16px } .cols { display: grid; grid-template-columns: 1fr 84px 92px; gap: 12px } .cols.two { grid-template-columns: 1fr 1fr } .cols.tls { grid-template-columns: 130px 1fr }
 button.danger { background: var(--bad); border-color: transparent; color: #fff } button.danger:hover { opacity: .88 }
 dialog .check { display: flex; align-items: center; gap: 8px; color: var(--text) }
@@ -187,7 +208,24 @@ dialog { max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); overflow
   .tiles { gap: 10px } .tile { padding: 11px 13px 10px; grid-template-columns: minmax(0, 1fr) } .tile h3, .tile p { grid-column: 1 } .tile .big { font-size: 19px } .tile canvas { display: none }
   .plain > header { flex-wrap: wrap } .plain > header .pair { flex-wrap: nowrap }
   .wide > header { flex-wrap: wrap; gap: 6px 16px } .strip { grid-template-columns: minmax(0, 7em) 1fr 6em; gap: 10px }
-  .opts > div:not(.rule, .picks, .hint), .rule .line { flex-wrap: wrap; gap: 8px 14px } .rule .line > span { flex: 1 0 70% } .opts > div:not(.hint) > span:first-child { flex: 1 1 200px } .pair { flex-wrap: wrap } .pair, .opts .seg { flex: 0 1 auto }
+  .opts > div:not(.hint) { flex-wrap: wrap; gap: 8px 14px } .opts > div:not(.hint) > span:first-child { flex: 1 1 200px } .pair { flex-wrap: wrap } .pair, .opts .seg { flex: 0 1 auto }
 }
-@media (max-width: 760px) { main { padding: 4px 14px 18px } #bar { padding-left: 16px } #arrange span { display: none } #arrange { padding: 6px 8px } .cols, .cols.two, .cols.tls { grid-template-columns: 1fr } dialog { padding: 18px } .seg button { padding-inline: 10px } }
+@media (max-width: 760px) { main { padding: 4px 4px 18px 14px } #bar { padding-left: 16px } #arrange span { display: none } #arrange { padding: 6px 8px } .cols, .cols.two, .cols.tls { grid-template-columns: 1fr } dialog { padding: 18px } .seg button { padding-inline: 10px } }
+
+/* Стекло: панели просвечивают на размытые обои. --solid остаётся там, где под элементом что-то движется */
+[data-glass] { --bg: transparent; --good: #35cf62; --side: #0f131a80; --card: #1f252f85; --raise: #ffffff1c; --line: #ffffff24; --empty: #ffffff26; --field: #00000047; --text: #f6f8fa; --dim: #c0c9d1; --solid: #232a34; --veil: #0e1219bf; --glow: #ffffff14; --base: #161b22; background: var(--base) }
+@media (prefers-color-scheme: light) { [data-glass] { --good: #008a17; --side: #ffffff61; --card: #ffffff8f; --raise: #ffffffa6; --line: #1b27331f; --empty: #1b273321; --field: #ffffffa6; --text: #10151a; --dim: #3f4a52; --solid: #f6f8fb; --veil: #f4f6faa8; --glow: #ffffff66; --base: #dfe6ee } }
+[data-glass] body { background: none }
+[data-glass] body::before { content: ""; position: fixed; inset: -200px; z-index: -1; filter: blur(80px) saturate(1.3);
+  background: linear-gradient(var(--veil), var(--veil)), var(--paper, radial-gradient(circle at 12% 8%, #5a8dff, transparent 55%), radial-gradient(circle at 88% 20%, #c77dff, transparent 50%), radial-gradient(circle at 60% 100%, #2fc2b0, transparent 55%)) center / cover }
+[data-glass] :is(.card, .setup .box, .setup nav, .pbar, .notice) { border-radius: 22px; box-shadow: inset 0 26px 34px -26px var(--glow), 0 10px 28px #0000002e }
+[data-glass] :is(button:not(#side *, .win *, .setup nav *, .themes *, .seg *, .turn, .link, .ip)) { border-radius: 99px }
+[data-glass] :is(.item, .tools button, .setup nav button) { border-radius: 14px }
+[data-glass] :is(.find, dialog input:not([type=checkbox]), dialog select, dialog textarea) { border-radius: 13px } [data-glass] option { background: var(--solid); color: var(--text) }
+[data-glass] .item .ico { border-radius: 50% } [data-glass] .item.on .ico { color: #fff; background: radial-gradient(ellipse 72% 44% at 50% 24%, #ffffff66, transparent), linear-gradient(color-mix(in srgb, var(--hue), #fff 26%), color-mix(in srgb, var(--hue), #000 14%)) } [data-glass] .item .ico::after { border-color: var(--solid) }
+[data-glass] :is(#tip, #railtip, .toast) { --raise: var(--solid) } [data-glass] .arrange, [data-glass] .over #side { background: var(--solid) }
+[data-glass] dialog { border-radius: 26px; background: color-mix(in srgb, var(--solid) 82%, transparent); backdrop-filter: blur(24px) saturate(1.4) } [data-glass] dialog::backdrop { background: #0006 }
+[data-glass] .primary { color: var(--solid) } [data-glass] .mini { border-radius: 10px }
+[data-glass] .editing .panel:not(.folded) > .pbar { border-radius: 22px 22px 0 0 } [data-glass] .editing .panel > .card, [data-glass] .editing .flip .card { border-top-left-radius: 0; border-top-right-radius: 0 }
+
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
